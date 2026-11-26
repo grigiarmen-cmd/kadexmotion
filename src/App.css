@@ -90,8 +90,8 @@
   transition: border-color 0.2s, opacity 0.2s;
 }
 .header-search-trigger:hover {
-  border-bottom-color: #00c2ff;
-  opacity: 0.9;
+  border-bottom-color: #ffd43b;
+  opacity: 0.95;
 }
 .nav-badge {
   position: absolute;
@@ -110,8 +110,8 @@
   justify-content: center;
 }
 .nav-badge.pink {
-  background: #ff2e93;
-  color: #ffffff;
+  background: #ffd43b;
+  color: #07060b;
 }
 .de-flag {
   display: inline-flex;
@@ -135,7 +135,7 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  background: radial-gradient(circle at 10% 45%, #8b005d 0%, #090810 48%, #0047a8 100%);
+  background: radial-gradient(circle at 10% 45%, #0058b8 0%, #070a14 50%, #0077d6 100%);
   padding-top: 96px;
   padding-bottom: 64px;
 }
@@ -209,14 +209,15 @@
   transform: translateY(-1px);
 }
 .hero-pill.is-hot {
-  background: linear-gradient(135deg, #ff4757 0%, #ff2e7a 100%);
-  border-color: rgba(255, 130, 160, 0.65);
-  font-weight: 700;
-  box-shadow: 0 4px 18px rgba(255, 46, 122, 0.45);
+  background: linear-gradient(135deg, #ffd43b 0%, #ffb703 100%);
+  border-color: rgba(255, 224, 102, 0.85);
+  color: #07060b;
+  font-weight: 800;
+  box-shadow: 0 4px 18px rgba(255, 212, 59, 0.42);
 }
 .hero-pill.is-hot:hover {
-  background: linear-gradient(135deg, #ff5e6c 0%, #ff4088 100%);
-  box-shadow: 0 6px 24px rgba(255, 46, 122, 0.65);
+  background: linear-gradient(135deg, #ffe066 0%, #ffc300 100%);
+  box-shadow: 0 6px 24px rgba(255, 212, 59, 0.62);
 }
 .hero-pill.is-selected:not(.is-hot) {
   background: rgba(0, 194, 255, 0.28);
@@ -285,9 +286,9 @@
    NEON STATEMENT TICKER
    =================================================== */
 .neon-ticker {
-  background: linear-gradient(90deg, #16091a 0%, #090c18 50%, #081526 100%);
-  border-top: 1px solid rgba(255, 46, 147, 0.25);
-  border-bottom: 1px solid rgba(0, 194, 255, 0.25);
+  background: linear-gradient(90deg, #071326 0%, #090c18 50%, #081a33 100%);
+  border-top: 1px solid rgba(0, 194, 255, 0.25);
+  border-bottom: 1px solid rgba(255, 212, 59, 0.25);
   padding: 13px 0;
   overflow: hidden;
   white-space: nowrap;
@@ -304,7 +305,7 @@
   color: #e4e4f0;
 }
 .dot-pink {
-  color: #ff2e93;
+  color: #ffd43b;
 }
 .dot-blue {
   color: #00c2ff;
@@ -380,8 +381,8 @@
   font-weight: 700;
 }
 .shop-filter-btn.is-deal.active {
-  background: linear-gradient(135deg, #ff4757 0%, #ff2e7a 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, #ffd43b 0%, #ffb703 100%);
+  color: #07060b;
   border-color: transparent;
 }
 .active-search-bar {
@@ -420,8 +421,8 @@
 }
 .product-card:hover {
   transform: translateY(-5px);
-  border-color: rgba(255, 46, 147, 0.45);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 194, 255, 0.12);
+  border-color: rgba(0, 194, 255, 0.5);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 194, 255, 0.16);
 }
 .product-thumb-wrap {
   position: relative;
@@ -457,7 +458,8 @@
   backdrop-filter: blur(8px);
 }
 .product-badge.deal {
-  background: linear-gradient(135deg, #ff4757 0%, #ff2e7a 100%);
+  background: linear-gradient(135deg, #ffd43b 0%, #ffb703 100%);
+  color: #07060b;
   border-color: transparent;
 }
 .product-badge.bestseller {
@@ -466,7 +468,8 @@
   border-color: transparent;
 }
 .product-badge.exclusive {
-  background: linear-gradient(135deg, #ff2e93 0%, #7b2cbf 100%);
+  background: linear-gradient(135deg, #0077ff 0%, #00c2ff 100%);
+  color: #ffffff;
   border-color: transparent;
 }
 .card-wish-btn {
@@ -578,9 +581,9 @@
   transition: all 0.22s ease;
 }
 .add-to-cart-btn:hover {
-  background: linear-gradient(135deg, #ff2e93 0%, #00c2ff 100%);
+  background: linear-gradient(135deg, #0077ff 0%, #00c2ff 100%);
   border-color: transparent;
-  box-shadow: 0 8px 24px rgba(255, 46, 147, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 194, 255, 0.35);
 }
 
 .empty-shop-state {
@@ -609,7 +612,7 @@
   border-radius: 24px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: radial-gradient(circle at 0% 50%, rgba(255, 46, 147, 0.24) 0%, #0d0c17 48%, rgba(0, 194, 255, 0.2) 100%);
+  background: radial-gradient(circle at 0% 50%, rgba(0, 119, 255, 0.26) 0%, #0b0e1a 50%, rgba(255, 212, 59, 0.14) 100%);
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
@@ -622,9 +625,9 @@
   gap: 6px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(255, 46, 147, 0.16);
-  border: 1px solid rgba(255, 46, 147, 0.45);
-  color: #ff85bf;
+  background: rgba(255, 212, 59, 0.14);
+  border: 1px solid rgba(255, 212, 59, 0.45);
+  color: #ffd43b;
   font-family: var(--font-heading);
   font-size: 10px;
   font-weight: 800;
@@ -698,7 +701,7 @@
   gap: 8px;
   padding: 14px 26px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #ff2e93 0%, #00c2ff 100%);
+  background: linear-gradient(135deg, #0077ff 0%, #00c2ff 100%);
   color: #ffffff;
   font-family: var(--font-heading);
   font-size: 12px;
@@ -709,7 +712,7 @@
 }
 .neon-primary-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(255, 46, 147, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 194, 255, 0.42);
 }
 .neon-primary-btn.full {
   width: 100%;
@@ -766,8 +769,8 @@
   margin-bottom: 16px;
 }
 .usp-icon.pink {
-  background: rgba(255, 46, 147, 0.14);
-  color: #ff47a3;
+  background: rgba(255, 212, 59, 0.14);
+  color: #ffd43b;
 }
 .usp-icon.blue {
   background: rgba(0, 194, 255, 0.14);
@@ -807,7 +810,7 @@
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.18em;
-  color: #ff2e93;
+  color: #ffd43b;
   margin-bottom: 8px;
 }
 .club-text h2 {
@@ -1016,9 +1019,9 @@
   color: #ffffff;
 }
 .drawer-nav-item.hot {
-  background: linear-gradient(135deg, rgba(255, 71, 87, 0.22), rgba(255, 46, 122, 0.22));
-  border: 1px solid rgba(255, 46, 122, 0.45);
-  color: #ff85b3;
+  background: linear-gradient(135deg, rgba(255, 212, 59, 0.18), rgba(255, 183, 3, 0.18));
+  border: 1px solid rgba(255, 212, 59, 0.48);
+  color: #ffd43b;
 }
 .drawer-body {
   flex: 1;
@@ -1188,7 +1191,7 @@
   transition: border-color 0.2s, background-color 0.2s;
 }
 .search-result-item:hover {
-  border-color: #ff2e93;
+  border-color: #00c2ff;
   background: rgba(255, 255, 255, 0.07);
 }
 .search-result-item img {
@@ -1343,7 +1346,7 @@
   color: var(--text-secondary);
 }
 .qv-specs svg {
-  color: #ff2e93;
+  color: #ffd43b;
   flex-shrink: 0;
 }
 
