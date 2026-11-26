@@ -38,13 +38,13 @@
   align-items: center;
   gap: 20px;
 }
-.mobile-only-btn,
-.mobile-center-logo {
-  display: none;
-}
 .brand-logo-link {
   display: inline-flex;
   align-items: center;
+}
+.mobile-only-btn,
+.brand-logo-link.mobile-center-logo {
+  display: none;
 }
 .mayari-logo-img {
   height: 54px;
@@ -1401,7 +1401,7 @@
   .mobile-only-btn {
     display: inline-flex;
   }
-  .mobile-center-logo {
+  .brand-logo-link.mobile-center-logo {
     display: inline-flex;
     justify-content: center;
   }
