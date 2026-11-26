@@ -1,101 +1,149 @@
-export const CLASSES_AND_DROPS = [
+export const MAYARI_CATEGORIES = [
+  { id: 'hot-deals', label: 'HOT DEALS', highlight: true },
+  { id: 'bestseller', label: 'BESTSELLER' },
+  { id: 'neu', label: 'NEU' },
+  { id: 'squishies', label: 'SQUISHIES' },
+  { id: 'toys', label: 'TOYS' },
+  { id: 'gadgets', label: 'GADGETS' },
+  { id: 'sets', label: 'SETS' },
+  { id: 'exklusiv', label: 'EXKLUSIV' },
+  { id: 'trends', label: 'TRENDS' }
+];
+
+export const MAYARI_PRODUCTS = [
   {
-    tag: "KADEX // MOVEMENT DROP 001",
-    id: "drop-001",
-    products: [
-      {
-        id: "kadex-oversized-hoodie",
-        name: "KADEX Flow Parka",
-        price: "$180.00",
-        rawPrice: 180,
-        description: "Atmungsaktiver, skulpturaler Schnitt für maximale Bewegungsfreiheit bei Floorwork und intensivem Training.",
-        image: "/images/VMPQhcXdzS7algOTdAoF2Y6AshQ.jpg",
-        category: "Dancewear"
-      },
-      {
-        id: "kadex-beanie",
-        name: "KADEX Spin Cap",
-        price: "$65.00",
-        rawPrice: 65,
-        description: "Reibungsreduziertes Textil für Headspins und Floor-Transitions. Entwickelt mit Pro-Dancern.",
-        image: "/images/1WABHYdYqqeVzFyeegvDcjxRmw.jpg",
-        category: "Headwear"
-      },
-      {
-        id: "kadex-motion-pants",
-        name: "KADEX Cargo Trackpants",
-        price: "$140.00",
-        rawPrice: 140,
-        description: "Fließende, verstärkte Kniepartien und anpassbare Tapered-Bündchen für präzise Beinarbeit.",
-        image: "/images/ykWJmyb65ecE3mm3mSK25BkwYU.jpg",
-        category: "Dancewear"
-      }
-    ]
+    id: 'mochi-cat-jumbo',
+    name: 'Mochi Cat Jumbo Squishy',
+    subtitle: 'Ultra Slow-Rising • Neon Edition',
+    price: '14,99 €',
+    oldPrice: '29,99 €',
+    rawPrice: 14.99,
+    badge: '-50%',
+    badgeType: 'deal',
+    image: '/images/products/mochi-cat.jpg',
+    categoryLabel: 'SQUISHIES',
+    categories: ['hot-deals', 'bestseller', 'squishies', 'trends'],
+    description: 'Unser ikonisches Maskottchen als extra großer Jumbo Slow-Rising Squishy. Samtig weiche Soft-Touch-Oberfläche, die nach jedem Drücken butterweich zurückfedert.',
+    specs: ['Höhe: 13 cm (Jumbo Size)', 'Material: Premium Memory-PU', 'Return-Time: ~12 Sekunden Slow-Rising', 'Inkl. MAYARI Schutzbeutel']
   },
   {
-    tag: "STUDIO // WORKSHOPS & INTENSIVES",
-    id: "drop-002",
-    products: [
-      {
-        id: "class-urban-choreo",
-        name: "Urban Choreography Intensive",
-        price: "$95.00",
-        rawPrice: 95,
-        description: "3-Tages Masterclass: Rhythmusgefühl, Isolationen und avantgardistische Choreografie-Stile.",
-        image: "/images/zT2fOTo9HSEQh8mKPswbyJn0E.jpg",
-        category: "Workshops"
-      },
-      {
-        id: "class-contemporary-flow",
-        name: "Contemporary Floorwork Lab",
-        price: "$80.00",
-        rawPrice: 80,
-        description: "Verbindung von Akrobatik, Momentum und fließenden Übergängen auf dem Boden.",
-        image: "/images/QSZmClyxMr0yLtKLuXEfNSsplqs.jpg",
-        category: "Workshops"
-      },
-      {
-        id: "class-freestyle-battle",
-        name: "Freestyle & Musicality Clinic",
-        price: "$70.00",
-        rawPrice: 70,
-        description: "Entfalte deine individuelle Bewegungssprache, Musikalität und Battle-Präsenz.",
-        image: "/images/YKvwcNGVk2F2MKwx5Vq9Q8eLw.jpg",
-        category: "Workshops"
-      }
-    ]
+    id: 'kawaii-cat-paw-jelly',
+    name: 'Kawaii Cat Paw Jelly Squishy',
+    subtitle: 'Translucent Soft-Silikon • Glitter',
+    price: '9,99 €',
+    oldPrice: '16,99 €',
+    rawPrice: 9.99,
+    badge: 'BESTSELLER',
+    badgeType: 'bestseller',
+    image: '/images/products/cat-paw.jpg',
+    categoryLabel: 'SQUISHIES',
+    categories: ['hot-deals', 'bestseller', 'squishies', 'trends'],
+    description: 'Viral auf TikTok: Die halbtransparente Katzenpfote aus extra weichem Food-Grade Taba-Silikon mit sanftem Schimmer und unvergleichlichem Squeeze-Gefühl.',
+    specs: ['Größe: 7,5 × 7 cm', 'Material: Soft Taba Gel-Silikon', 'Inkl. Staubschutz-Zip-Beutel', 'Perfekt gegen Stress & für Fokus']
   },
   {
-    tag: "STUDIO PASS // MEMBERSHIPS",
-    id: "drop-003",
-    products: [
-      {
-        id: "pass-monthly-unlimited",
-        name: "Monthly Unlimited Motion Pass",
-        price: "$160.00",
-        rawPrice: 160,
-        description: "Uneingeschränkter Zugang zu allen wöchentlichen Open Classes, Jam Sessions & Open Studio Slots.",
-        image: "/images/6wealp0dxhSg52u83wK2suoRneY.jpg",
-        category: "Memberships"
-      },
-      {
-        id: "pass-10er-karte",
-        name: "10-Classes Studio Card",
-        price: "$145.00",
-        rawPrice: 145,
-        description: "Flexibel einsetzbar für 10 beliebige Studio-Sessions. Gültig für 6 Monate.",
-        image: "/images/qtQNFBGE9olK9ETymWYkLwaeY.jpg",
-        category: "Class Pass"
-      },
-      {
-        id: "pass-private-coaching",
-        name: "1-on-1 Movement Coaching",
-        price: "$120.00",
-        rawPrice: 120,
-        description: "60 Minuten exklusives Einzeltraining mit unseren Master-Trainern für Technik- & Performance-Boost.",
-        image: "/images/lskfMO3N5eNwXQ56kGgkFBxqoQ.jpg",
-        category: "Privates"
-      }
-    ]
+    id: 'galaxy-sprinkle-donut',
+    name: 'Pastel Sprinkle Donut Squishy',
+    subtitle: 'Sweet Scented • Slow-Rising',
+    price: '11,99 €',
+    oldPrice: '19,99 €',
+    rawPrice: 11.99,
+    badge: '-40%',
+    badgeType: 'deal',
+    image: '/images/products/galaxy-donut.jpg',
+    categoryLabel: 'SQUISHIES',
+    categories: ['hot-deals', 'neu', 'squishies'],
+    description: 'Detailverliebter Glasur-Donut mit Pastell-Streuseln und dezentem Vanille-Duft. Extrem belastbar und super langsam rückfedernd.',
+    specs: ['Durchmesser: 11 cm', 'Duft: Dezente Vanille-Note', 'Ultra-Soft PU-Schaum', 'Handbemalte Glasur-Details']
+  },
+  {
+    id: 'holo-cyber-fidget',
+    name: 'Holo Prisma Fidget Slider',
+    subtitle: 'Transparenter Pocket Spinner & Slider',
+    price: '16,99 €',
+    oldPrice: '24,99 €',
+    rawPrice: 16.99,
+    badge: 'NEU',
+    badgeType: 'neu',
+    image: '/images/products/cyber-fidget.jpg',
+    categoryLabel: 'GADGETS',
+    categories: ['neu', 'gadgets', 'toys', 'trends'],
+    description: 'Irisierendes Hybrid-Gadget aus präzisem Kugellager-Spinner und knackigem Magnet-Slider. Bricht Neon- und Tageslicht in prismatischen Farben.',
+    specs: ['Hybrid: R188 Keramik-Lager + Magnet-Click', 'Finish: Iridescent Holo Polycarbonat', 'Gewicht: 68 g Pocket-Format', 'Leiser & knackiger Tactile-Modus']
+  },
+  {
+    id: 'pop-keychain-duo',
+    name: 'Neon Pop-It Keychain Duo (2er Set)',
+    subtitle: 'Pink & Cyan Pocket Fidget',
+    price: '7,99 €',
+    oldPrice: '14,99 €',
+    rawPrice: 7.99,
+    badge: '-47%',
+    badgeType: 'deal',
+    image: '/images/products/pop-keychain.jpg',
+    categoryLabel: 'TOYS',
+    categories: ['hot-deals', 'toys', 'gadgets', 'sets'],
+    description: 'Zwei kompakte Simple-Dimple Pop-It Anhänger in Neon-Pink und Electric-Blue. Mit robustem Silber-Karabiner für Rucksack, Schlüssel oder Federmappe.',
+    specs: ['Lieferumfang: 2 Stück (Pink + Cyan)', 'Rahmen: Bruchfestes ABS', 'Blasen: 100 % Platin-Silikon', 'Inkl. Metall-Karabiner']
+  },
+  {
+    id: 'mayari-collector-mystery-box',
+    name: 'MAYARI Collector Mystery Box',
+    subtitle: '6–8 Überraschungen • Limitierte Edition',
+    price: '34,99 €',
+    oldPrice: '69,99 €',
+    rawPrice: 34.99,
+    badge: 'EXKLUSIV',
+    badgeType: 'exclusive',
+    image: '/images/products/mystery-box.jpg',
+    categoryLabel: 'SETS',
+    categories: ['hot-deals', 'bestseller', 'sets', 'exklusiv', 'trends'],
+    description: 'Die ultimative MAYARI Trendbox in edler Holografie-Verpackung: Enthält garantiert 1 Jumbo Mochi Squishy, 2 Taba Jelly Squishies, 2 Trend-Fidgets und exklusive Sticker.',
+    specs: ['Warenwert über 69,00 € garantiert', 'Enthält 6–8 kuratierte Produkte', 'Inkl. exklusivem MAYARI Holo-Stickerpack', 'Limitierter Drop 01']
+  },
+  {
+    id: 'mega-squishy-bundle',
+    name: 'Mega Mochi & Paw Starter Set',
+    subtitle: '3er Collector Bundle • Sparpreis',
+    price: '24,99 €',
+    oldPrice: '44,99 €',
+    rawPrice: 24.99,
+    badge: 'BESTSELLER',
+    badgeType: 'bestseller',
+    image: '/images/products/mochi-cat.jpg',
+    categoryLabel: 'SETS',
+    categories: ['hot-deals', 'bestseller', 'squishies', 'sets'],
+    description: 'Das perfekte Geschenk- & Sammlerset: Kombiniert die Jumbo Mochi Cat mit der Kawaii Cat Paw und dem Sprinkle Donut zum unschlagbaren Bundle-Preis.',
+    specs: ['3 Full-Size Squishies im Set', 'Über 44 % Ersparnis im Vergleich zum Einzelkauf', 'Geschenkfertig verpackt', 'Sofort versandbereit']
+  },
+  {
+    id: 'kinetic-desk-cube',
+    name: 'NeoDesk Magnetic Fidget Duo',
+    subtitle: 'Stress-Relief Toy • Neon Reflection',
+    price: '13,99 €',
+    oldPrice: null,
+    rawPrice: 13.99,
+    badge: 'TRENDS',
+    badgeType: 'neu',
+    image: '/images/products/cyber-fidget.jpg',
+    categoryLabel: 'TOYS',
+    categories: ['neu', 'toys', 'gadgets', 'trends'],
+    description: 'Für Schule, Uni oder Gaming-Setup: Präzise ausbalanciertes Desk-Fidget-Spielzeug mit seidenweichem Spin und beruhigendem Haptik-Feedback.',
+    specs: ['Präzisionsgefertigtes Gehäuse', 'Ausbalanciertes Schwungverhalten (> 3 Min. Spin)', 'Rutschfeste Haptik-Kanten', 'Perfekt für Schreibtisch & unterwegs']
+  },
+  {
+    id: 'crystal-jelly-paw-limited',
+    name: 'Crystal Aurora Paw (Limited Drop)',
+    subtitle: 'Streng limitiert • Perlmutt-Effekt',
+    price: '12,99 €',
+    oldPrice: '18,99 €',
+    rawPrice: 12.99,
+    badge: 'EXKLUSIV',
+    badgeType: 'exclusive',
+    image: '/images/products/cat-paw.jpg',
+    categoryLabel: 'EXKLUSIV',
+    categories: ['neu', 'squishies', 'exklusiv'],
+    description: 'Handgegossene Sammler-Edition mit schillerndem Aurora-Perlmutt-Kern. Nur solange der aktuelle MAYARI-Drop reicht.',
+    specs: ['Limitierte Auflage: 500 Stück', 'Extra dichter Taba-Jelly-Guss', 'Nummerierte Sammlerkarte inklusive', 'Exklusiv im MAYARI Trendstore']
   }
 ];

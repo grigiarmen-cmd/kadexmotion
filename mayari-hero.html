@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mayari — squishy toys &amp; more</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #ffffff;
+        --ink: #1a1a1a;
+        --muted: #6b6b6b;
+        --line: #e5e5e5;
+        --accent: #ff6fa3;
+        --accent-2: #7c5cff;
+        --soft: #fdf0f5;
+        --card: #f7f7f7;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+
+      /* Top banner */
+      .top-banner { background: #000; color: #fff; text-align: center; padding: 10px 16px; font-size: 13px; font-weight: 600; }
+      .top-banner strong { color: var(--accent); }
+
+      /* Header */
+      .header { border-bottom: 1px solid var(--line); }
+      .header-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; gap: 24px; }
+      .header-left { display: flex; align-items: center; gap: 16px; }
+      .menu-btn { background: none; border: none; cursor: pointer; padding: 4px; color: var(--ink); }
+      .search-btn { display: flex; align-items: center; gap: 8px; background: #f5f5f5; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 13px; color: var(--muted); cursor: pointer; }
+      .logo { display: flex; align-items: center; }
+      .logo img { height: 40px; width: auto; }
+      .header-tools { display: flex; align-items: center; gap: 12px; }
+      .icon-btn { background: none; border: none; cursor: pointer; padding: 6px; color: var(--ink); position: relative; }
+      .icon-btn .badge { position: absolute; top: -2px; right: -2px; background: var(--ink); color: #fff; font-size: 9px; font-weight: 700; width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+      .cart-btn { display: flex; align-items: center; gap: 6px; background: var(--ink); color: #fff; border: none; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+      /* Category bubbles */
+      .cat-bar { display: flex; gap: 8px; padding: 12px 32px; overflow-x: auto; border-top: 1px solid var(--line); }
+      .cat-pill { white-space: nowrap; padding: 8px 16px; border-radius: 999px; background: #f5f5f5; color: var(--ink); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-decoration: none; transition: background .2s; }
+      .cat-pill:hover { background: var(--ink); color: #fff; }
+      .cat-pill.hot { background: #ffe4ec; color: var(--accent); }
+
+      /* Hero banner */
+      .hero { position: relative; width: 100%; aspect-ratio: 16/7; max-height: 520px; overflow: hidden; background: linear-gradient(135deg, var(--soft) 0%, #e8d6ff 100%); }
+      .hero-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffd6e0 0%, #e6d6ff 50%, #d6f0e0 100%); }
+      .hero-placeholder span { font-size: 24px; font-weight: 700; color: rgba(42,36,51,0.6); }
+      .hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.05) 60%); display: flex; align-items: center; padding: 0 64px; }
+      .hero-content { color: #fff; max-width: 520px; }
+      .hero-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.2em; margin-bottom: 12px; opacity: 0.9; }
+      .hero-title { font-size: clamp(32px, 5vw, 56px); font-weight: 800; line-height: 1.05; margin-bottom: 16px; }
+      .hero-desc { font-size: 16px; line-height: 1.5; margin-bottom: 24px; opacity: 0.95; }
+      .hero-cta { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--ink); padding: 14px 28px; border-radius: 999px; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; transition: transform .2s; }
+      .hero-cta:hover { transform: translateY(-2px); }
+
+      /* Statement ticker */
+      .statement-ticker { background: #171717; color: #eaeaea; padding: 14px 0; overflow: hidden; white-space: nowrap; }
+      .ticker-track { display: inline-flex; gap: 32px; animation: ticker 25s linear infinite; font-size: 12px; font-weight: 600; letter-spacing: 0.15em; }
+      @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+      /* Logos list */
+      .logos-section { padding: 48px 32px; background: #fafafa; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .logos-title { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.15em; color: var(--muted); margin-bottom: 24px; }
+      .logos-list { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; align-items: center; }
+      .logos-list img { height: 28px; width: auto; opacity: 0.6; filter: grayscale(1); transition: opacity .2s, filter .2s; }
+      .logos-list img:hover { opacity: 1; filter: none; }
+      .logo-placeholder { height: 28px; padding: 0 16px; background: #e5e5e5; border-radius: 4px; display: flex; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+      /* Top sales */
+      .top-sales { padding: 64px 32px; max-width: 1400px; margin: 0 auto; }
+      .section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 32px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+      .section-subtitle { font-size: 12px; font-weight: 700; letter-spacing: 0.15em; color: var(--muted); display: block; margin-bottom: 4px; }
+      .section-title { font-size: clamp(24px, 3vw, 36px); font-weight: 800; letter-spacing: -0.02em; }
+      .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+      .product-card { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); transition: transform .3s, box-shadow .3s; }
+      .product-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.06); }
+      .product-image-wrap { position: relative; aspect-ratio: 4/5; background: var(--card); overflow: hidden; }
+      .product-image-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffd6e0, #e6d6ff); font-size: 14px; font-weight: 700; color: rgba(42,36,51,0.5); }
+      .product-category-tag { position: absolute; top: 12px; left: 12px; background: rgba(255,255,255,0.9); padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .product-info { padding: 16px; }
+      .product-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+      .product-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+      .product-price { font-size: 15px; font-weight: 700; color: var(--ink); }
+      .product-desc { font-size: 13px; line-height: 1.5; color: var(--muted); margin-bottom: 12px; }
+      .btn-add-bag { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; background: #f7f7f7; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; transition: all .2s; }
+      .btn-add-bag:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+      @media (max-width: 768px) {
+        .header-top { padding: 12px 16px; }
+        .cat-bar { padding: 10px 16px; }
+        .hero { aspect-ratio: 4/3; }
+        .hero-overlay { padding: 0 24px; }
+        .top-sales { padding: 40px 16px; }
+        .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top banner -->
+    <div class="top-banner">
+      <strong>MAYARI DAYS</strong> — Bis zu 40 % Rabatt auf ausgewählte Squishy Toys!
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-top">
+        <div class="header-left">
+          <button class="menu-btn" aria-label="Menü">
+            <svg width="24" height="20" viewBox="0 0 25 20" fill="none"><path d="M22.97 19.34H1.21C0.54 19.34 0 18.8 0 18.13C0 17.46 0.54 16.92 1.21 16.92H22.97C23.64 16.92 24.18 17.46 24.18 18.13C24.18 18.8 23.64 19.34 22.97 19.34ZM22.97 10.88H1.21C0.54 10.88 0 10.34 0 9.67C0 9 0.54 8.46 1.21 8.46H22.97C23.64 8.46 24.18 9 24.18 9.67C24.18 10.34 23.64 10.88 22.97 10.88ZM22.97 2.42H1.21C0.54 2.42 0 1.88 0 1.21C0 0.54 0.54 0 1.21 0H22.97C23.64 0 24.18 0.54 24.18 1.21C24.18 1.88 23.64 2.42 22.97 2.42Z" fill="currentColor"/></svg>
+          </button>
+          <button class="search-btn">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M13 13L19 19M8 15C4.13401 15 1 11.866 1 8C1 4.13401 4.13401 1 8 1C11.866 1 15 4.13401 15 8C15 11.866 11.866 15 8 15Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Suchen
+          </button>
+        </div>
+
+        <a class="logo" href="#">
+          <img src="mayari-logo.png" alt="mayari" />
+        </a>
+
+        <div class="header-tools">
+          <button class="icon-btn" aria-label="Konto">
+            <svg width="16" height="20" viewBox="0 0 16 20" fill="none"><path d="M15 19C15 15.134 11.866 12 8 12C4.13401 12 1 15.134 1 19M8 9C5.79086 9 4 7.20914 4 5C4 2.79086 5.79086 1 8 1C10.2091 1 12 2.79086 12 5C12 7.20914 10.2091 9 8 9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn" aria-label="Favoriten">
+            <svg width="20" height="18" viewBox="0 0 20 18" fill="none"><path d="M18.0371 5.99363C18.04 7.30444 17.535 8.56541 16.6281 9.51183C14.5487 11.6679 12.5315 13.916 10.3754 15.9928C9.88048 16.4613 9.09591 16.4443 8.62313 15.9545L2.40877 9.51268C0.53041 7.56532 0.53041 4.42194 2.40877 2.47543C2.85271 2.00946 3.38666 1.63849 3.97824 1.38502C4.56982 1.13155 5.20671 1.00085 5.8503 1.00085C6.4939 1.00085 7.13079 1.13155 7.72237 1.38502C8.31395 1.63849 8.8479 2.00946 9.29184 2.47543L9.51844 2.70884L9.74418 2.47543C10.1887 2.01009 10.7227 1.63949 11.3141 1.38593C11.9056 1.13237 12.5422 1.00109 13.1857 1C14.4805 1 15.7183 1.53156 16.6272 2.47543C17.5345 3.42172 18.0398 4.68271 18.0371 5.99363Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="cart-btn">
+            <svg width="20" height="18" viewBox="0 0 20 18" fill="none"><path d="M5.60938 5H4.38672C3.0871 5 2.43782 5 1.97559 5.26514C1.56995 5.49781 1.25815 5.86535 1.09533 6.30371C0.9099 6.80294 1.01663 7.44333 1.23002 8.72367L1.23047 8.72607L2.1638 14.3261C2.32213 15.276 2.40182 15.7512 2.63884 16.1077C2.84778 16.4219 3.14108 16.6703 3.48535 16.8247C3.87591 16.9999 4.35724 17 5.32031 17H13.8987C14.8618 17 15.3428 16.9999 15.7333 16.8247C16.0776 16.6703 16.3711 16.4219 16.5801 16.1077C16.8171 15.7512 16.8964 15.276 17.0547 14.3261L17.988 8.72607L17.9889 8.72217C18.2022 7.44283 18.3088 6.80274 18.1235 6.30371C17.9607 5.86535 17.6496 5.49781 17.244 5.26514C16.7817 5 16.1314 5 14.8318 5H13.6094M5.60938 5H13.6094M5.60938 5C5.60938 2.79086 7.40024 1 9.60938 1C11.8185 1 13.6094 2.79086 13.6094 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Warenkorb
+          </button>
+        </div>
+      </div>
+
+      <!-- Category bubbles -->
+      <div class="cat-bar">
+        <a class="cat-pill hot" href="#">MAYARI DAYS</a>
+        <a class="cat-pill" href="#">SQUISHY TOYS</a>
+        <a class="cat-pill" href="#">PLÜSCH</a>
+        <a class="cat-pill" href="#">NEUHEITEN</a>
+        <a class="cat-pill" href="#">BESTSELLER</a>
+        <a class="cat-pill" href="#">GESCHENKE</a>
+        <a class="cat-pill" href="#">MARKEN</a>
+      </div>
+    </header>
+
+    <!-- Hero banner -->
+    <section class="hero">
+      <div class="hero-placeholder">
+        <span>mayari — squishy toys hero banner</span>
+      </div>
+      <div class="hero-overlay">
+        <div class="hero-content">
+          <div class="hero-kicker">NEUE KOLLEKTION</div>
+          <h1 class="hero-title">Squishy &amp; Soft.<br/>Zum Kuscheln gemacht.</h1>
+          <p class="hero-desc">
+            Entdecke unsere handverlesene Auswahl an squishy Spielzeugen und Plüsch-Freunden.
+            Weich, knuddelig und absolut kratzfrei — perfekt zum Sammeln und Verschenken.
+          </p>
+          <a class="hero-cta" href="#">Jetzt entdecken →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statement ticker -->
+    <div class="statement-ticker">
+      <div class="ticker-track">
+        <span>MAYARI SQUISHY TOYS</span><span>•</span>
+        <span>PLÜSCH &amp; KNUDDELIG</span><span>•</span>
+        <span>SAMMELFREUNDE</span><span>•</span>
+        <span>GESCHENKIDEEN</span><span>•</span>
+        <span>ZERO KRATZEN</span><span>•</span>
+        <span>MAYARI SQUISHY TOYS</span><span>•</span>
+        <span>PLÜSCH &amp; KNUDDELIG</span><span>•</span>
+        <span>SAMMELFREUNDE</span><span>•</span>
+        <span>GESCHENKIDEEN</span><span>•</span>
+        <span>ZERO KRATZEN</span><span>•</span>
+      </div>
+    </div>
+
+    <!-- Logos list -->
+    <section class="logos-section">
+      <div class="logos-title">UNSERE MARKEN</div>
+      <div class="logos-list">
+        <span class="logo-placeholder">SquishyCo</span>
+        <span class="logo-placeholder">PlushPals</span>
+        <span class="logo-placeholder">CuddleCrew</span>
+        <span class="logo-placeholder">Softies</span>
+        <span class="logo-placeholder">HugMe</span>
+      </div>
+    </section>
+
+    <!-- Top sales -->
+    <section class="top-sales">
+      <div class="section-header">
+        <div>
+          <span class="section-subtitle">MAYARI FAVORITEN</span>
+          <h2 class="section-title">Top Squishy Toys</h2>
+        </div>
+      </div>
+      <div class="products-grid">
+        <div class="product-card">
+          <div class="product-image-wrap">
+            <div class="product-image-placeholder">Squishy Toy 1</div>
+            <span class="product-category-tag">SQUISHY</span>
+          </div>
+          <div class="product-info">
+            <div class="product-header">
+              <span class="product-name">Bärchen Squishy</span>
+              <span class="product-price">19,99 €</span>
+            </div>
+            <p class="product-desc">Ultra-weiches Bärchen zum Knuddeln und Sammeln.</p>
+            <button class="btn-add-bag">IN DEN WARENKORB</button>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-image-wrap">
+            <div class="product-image-placeholder">Squishy Toy 2</div>
+            <span class="product-category-tag">PLÜSCH</span>
+          </div>
+          <div class="product-info">
+            <div class="product-header">
+              <span class="product-name">Einhorn Plüsch</span>
+              <span class="product-price">24,99 €</span>
+            </div>
+            <p class="product-desc">Flauschiges Einhorn mit Regenbogenmähne.</p>
+            <button class="btn-add-bag">IN DEN WARENKORB</button>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-image-wrap">
+            <div class="product-image-placeholder">Squishy Toy 3</div>
+            <span class="product-category-tag">SQUISHY</span>
+          </div>
+          <div class="product-info">
+            <div class="product-header">
+              <span class="product-name">Katze Squishy</span>
+              <span class="product-price">17,99 €</span>
+            </div>
+            <p class="product-desc">Niedliche Katze, superweich und knuddelig.</p>
+            <button class="btn-add-bag">IN DEN WARENKORB</button>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-image-wrap">
+            <div class="product-image-placeholder">Squishy Toy 4</div>
+            <span class="product-category-tag">GESCHENK</span>
+          </div>
+          <div class="product-info">
+            <div class="product-header">
+              <span class="product-name">Geschenkset Soft</span>
+              <span class="product-price">34,99 €</span>
+            </div>
+            <p class="product-desc">Drei Squishys im Geschenkset — perfekt zum Verschenken.</p>
+            <button class="btn-add-bag">IN DEN WARENKORB</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

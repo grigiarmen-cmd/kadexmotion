@@ -1,17 +1,18 @@
 :root {
-  --bg-primary: #f7f7f7;
-  --bg-card: #f2f2f2;
-  --bg-hover: #eaeaea;
-  --text-primary: #171717;
-  --text-secondary: #737373;
-  --text-muted: #8e8e8e;
-  --border-color: rgba(0, 0, 0, 0.08);
-  --border-light: rgba(0, 0, 0, 0.04);
-  --border-dark: #252525;
-  --black: #111111;
-  --white: #ffffff;
-  --font-main: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Plus Jakarta Sans", "Manrope", sans-serif;
+  --bg-primary: #07060b;
+  --bg-secondary: #0c0b14;
+  --bg-card: #11101c;
+  --bg-hover: #181728;
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1b5;
+  --text-muted: #6e6e85;
+  --border-color: rgba(255, 255, 255, 0.09);
+  --border-light: rgba(255, 255, 255, 0.05);
+  --accent-pink: #ff2e93;
+  --accent-coral: #ff4d5a;
+  --accent-blue: #00c2ff;
+  --font-heading: "Montserrat", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-main: "Plus Jakarta Sans", "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 * {
@@ -41,6 +42,7 @@ button {
   font-family: inherit;
   cursor: pointer;
   outline: none;
+  color: inherit;
 }
 
 /* Custom Scrollbar */
@@ -48,12 +50,12 @@ button {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #07060b;
 }
 ::-webkit-scrollbar-thumb {
-  background: #ccc;
+  background: #27253d;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #999;
+  background: #ff2e93;
 }

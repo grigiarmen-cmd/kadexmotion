@@ -1,65 +1,74 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  ShoppingBag, 
-  Menu, 
-  X, 
-  ArrowRight, 
-  ArrowUpRight, 
-  Plus, 
-  Minus, 
-  Trash2, 
-  Check, 
-  Calendar,
-  Sparkles
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  ShoppingBag,
+  Menu,
+  X,
+  Search,
+  User,
+  Heart,
+  Plus,
+  Minus,
+  Trash2,
+  Check,
+  Sparkles,
+  Truck,
+  ShieldCheck,
+  Zap,
+  ArrowRight
 } from 'lucide-react';
-import { CLASSES_AND_DROPS } from './data';
+import { MAYARI_CATEGORIES, MAYARI_PRODUCTS } from './data';
 import './App.css';
 
+function formatEur(amount) {
+  return amount.toFixed(2).replace('.', ',') + ' €';
+}
+
 export default function App() {
-  const [time, setTime] = useState('');
-  const [cartOpen, setCartOpen] = useState(false);
-  const [cart, setCart] = useState([]);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('all');
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [wishlistOpen, setWishlistOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+
+  const [cart, setCart] = useState([]);
+  const [wishlist, setWishlist] = useState([]);
+  const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterDone, setNewsletterDone] = useState(false);
-  const [quickViewProduct, setQuickViewProduct] = useState(null);
-
-  // Subtle interactive Parallax on the cutout person
+  const [checkoutDone, setCheckoutDone] = useState(false);
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
-  const stageRef = useRef(null);
 
   useEffect(() => {
-    const handleMove = (e) => {
-      if (!stageRef.current) return;
-      const rect = stageRef.current.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      setMouseOffset({ x, y });
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
     };
-
-    const el = stageRef.current;
-    if (el) el.addEventListener('mousemove', handleMove);
-    return () => {
-      if (el) el.removeEventListener('mousemove', handleMove);
-    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Live clock
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setTime(now.toLocaleTimeString('de-DE', { hour12: false }));
-    };
-    updateTime();
-    const timer = setInterval(updateTime, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const handleHeroMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    setMouseOffset({ x, y });
+  };
+
+  const handleSelectCategory = (catId) => {
+    setActiveCategory(catId);
+    const shopEl = document.getElementById('shop');
+    if (shopEl) {
+      shopEl.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   const addToCart = (product) => {
+    setCheckoutDone(false);
     setCart((prev) => {
-      const exists = prev.find((item) => item.id === product.id);
-      if (exists) {
+      const existing = prev.find((item) => item.id === product.id);
+      if (existing) {
         return prev.map((item) =>
           item.id === product.id ? { ...item, qty: item.qty + 1 } : item
         );
@@ -72,510 +81,735 @@ export default function App() {
   const updateQty = (id, delta) => {
     setCart((prev) =>
       prev
-        .map((item) => {
-          if (item.id === id) {
-            const newQty = item.qty + delta;
-            return newQty > 0 ? { ...item, qty: newQty } : null;
-          }
-          return item;
-        })
-        .filter(Boolean)
+        .map((item) => (item.id === id ? { ...item, qty: item.qty + delta } : item))
+        .filter((item) => item.qty > 0)
     );
   };
 
-  const cartTotal = cart.reduce((sum, item) => sum + item.rawPrice * item.qty, 0);
-  const cartItemCount = cart.reduce((sum, item) => sum + item.qty, 0);
+  const removeFromCart = (id) => {
+    setCart((prev) => prev.filter((item) => item.id !== id));
+  };
 
-  const handleSubscribe = (e) => {
+  const toggleWishlist = (product, e) => {
+    if (e) e.stopPropagation();
+    setWishlist((prev) => {
+      const exists = prev.some((item) => item.id === product.id);
+      if (exists) return prev.filter((item) => item.id !== product.id);
+      return [...prev, product];
+    });
+  };
+
+  const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+  const totalPrice = cart.reduce((acc, item) => acc + item.rawPrice * item.qty, 0);
+
+  const filteredProducts = useMemo(() => {
+    return MAYARI_PRODUCTS.filter((product) => {
+      const matchesCategory =
+        activeCategory === 'all' || product.categories.includes(activeCategory);
+      const q = searchQuery.trim().toLowerCase();
+      const matchesQuery =
+        !q ||
+        product.name.toLowerCase().includes(q) ||
+        product.subtitle.toLowerCase().includes(q) ||
+        product.categoryLabel.toLowerCase().includes(q) ||
+        product.description.toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
+    });
+  }, [activeCategory, searchQuery]);
+
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return MAYARI_PRODUCTS.slice(0, 4);
+    return MAYARI_PRODUCTS.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.subtitle.toLowerCase().includes(q) ||
+        p.categoryLabel.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
+
+  const mysteryBoxProduct =
+    MAYARI_PRODUCTS.find((p) => p.id === 'mayari-collector-mystery-box') || MAYARI_PRODUCTS[0];
+
+  const handleNewsletterSubmit = (e) => {
     e.preventDefault();
-    if (newsletterEmail) {
+    if (newsletterEmail.trim()) {
       setNewsletterDone(true);
-      setTimeout(() => setNewsletterDone(false), 4000);
       setNewsletterEmail('');
     }
   };
 
+  const activeCategoryObj = MAYARI_CATEGORIES.find((c) => c.id === activeCategory);
+
   return (
-    <div className="vaer-app">
-      {/* Minimal Top Header */}
-      <header className="navbar-container">
-        <div className="navbar-content">
-          <div className="nav-left">
-            <a href="#" className="brand-logo">
-              KADEX MOTION
+    <div className="mayari-page">
+      {/* Top Fixed Transparent / Glass Header */}
+      <header className={`mayari-header ${scrolled ? 'is-scrolled' : ''}`}>
+        <div className="mayari-header-inner">
+          <div className="header-left">
+            <button
+              className="icon-btn hamburger-btn"
+              aria-label="Menü öffnen"
+              onClick={() => setMobileMenuOpen(true)}
+            >
+              <Menu size={24} strokeWidth={1.8} />
+            </button>
+
+            <button
+              className="icon-btn mobile-only-btn"
+              aria-label="Produkte suchen"
+              onClick={() => setSearchOpen(true)}
+            >
+              <Search size={21} strokeWidth={1.8} />
+            </button>
+
+            <a
+              href="#top"
+              className="brand-logo-link desktop-logo-link"
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveCategory('all');
+                setSearchQuery('');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <img
+                src="/images/mayari-logo.png"
+                alt="MAYARI Trendstore"
+                className="mayari-logo-img"
+              />
             </a>
           </div>
 
-          <div className="nav-right">
-            <span className="live-clock">{time}</span>
-            
-            <button 
-              className="nav-action-icon desktop-only" 
-              onClick={() => {
-                const el = document.getElementById('classes');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-              aria-label="Navigation"
+          <a
+            href="#top"
+            className="brand-logo-link mobile-center-logo"
+            onClick={(e) => {
+              e.preventDefault();
+              setActiveCategory('all');
+              setSearchQuery('');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <img
+              src="/images/mayari-logo.png"
+              alt="MAYARI Trendstore"
+              className="mayari-logo-img"
+            />
+          </a>
+
+          <div className="header-right">
+            <button
+              className="header-search-trigger desktop-only-item"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Produkte suchen"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                <line x1="4" y1="7" x2="20" y2="7" />
-                <line x1="4" y1="12" x2="16" y2="12" />
-                <line x1="4" y1="17" x2="20" y2="17" />
-              </svg>
+              <Search size={16} strokeWidth={2} />
+              <span>SUCHEN</span>
             </button>
 
-            <button 
-              className="cart-btn-minimal" 
-              onClick={() => setCartOpen(true)}
-              aria-label="Studio Bag"
+            <button
+              className="icon-btn desktop-only-item"
+              aria-label="Account"
+              onClick={() => setAccountModalOpen(true)}
             >
-              <ShoppingBag size={18} strokeWidth={1.5} />
-              {cartItemCount > 0 && (
-                <span className="cart-badge-minimal">{cartItemCount}</span>
-              )}
+              <User size={20} strokeWidth={1.7} />
             </button>
+
+            <button
+              className="icon-btn badge-btn"
+              aria-label="Wunschliste"
+              onClick={() => setWishlistOpen(true)}
+            >
+              <Heart size={21} strokeWidth={1.7} />
+              {wishlist.length > 0 && <span className="nav-badge">{wishlist.length}</span>}
+            </button>
+
+            <button
+              className="icon-btn badge-btn"
+              aria-label="Warenkorb"
+              onClick={() => setCartOpen(true)}
+            >
+              <ShoppingBag size={21} strokeWidth={1.7} />
+              {totalItems > 0 && <span className="nav-badge pink">{totalItems}</span>}
+            </button>
+
+            <div className="de-flag desktop-only-item" title="Deutschland (EUR)">
+              <svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true">
+                <rect width="24" height="5.33" y="0" fill="#111111" />
+                <rect width="24" height="5.33" y="5.33" fill="#DD0000" />
+                <rect width="24" height="5.34" y="10.66" fill="#FFCE00" />
+              </svg>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Hero Section: Hyper-realistic 3D Reaching Hand (KADEX MOTION) */}
-      <section className="hero-stage" ref={stageRef}>
-        {/* Layer 1: Clean Monolithic Background Typography */}
-        <div 
-          className="hero-giant-typography"
+      {/* Hero Section (Exact RYSES-style Neon Pink/Blue Layout) */}
+      <section className="mayari-hero" id="top" onMouseMove={handleHeroMouseMove}>
+        {/* Background Neon Studio Image with Subtle Mouse Parallax */}
+        <div
+          className="hero-bg-layer"
           style={{
-            transform: `translate(${mouseOffset.x * -16}px, ${mouseOffset.y * -10}px)`
+            transform: `translate3d(${mouseOffset.x * -10}px, ${mouseOffset.y * -6}px, 0) scale(1.03)`
           }}
         >
-          <div className="giant-line">KADEX</div>
-          <div className="giant-line sub">MOTION</div>
+          <picture>
+            <source media="(max-width: 768px)" srcSet="/images/mayari-hero-mobile.jpg" />
+            <img
+              src="/images/mayari-hero-bg.jpg"
+              alt="MAYARI Trendstore Neon Squishies & Toys"
+              className="hero-bg-img"
+            />
+          </picture>
         </div>
 
-        {/* Ambient Subtle Radial Light */}
-        <div 
-          className="hero-ambient-glow"
-          style={{
-            transform: `translate(${mouseOffset.x * 15}px, ${mouseOffset.y * 10}px)`
-          }}
-        />
+        {/* Contrast Vignettes (top for navbar/pills, bottom-center for hero copy) */}
+        <div className="hero-vignette-top" />
+        <div className="hero-vignette-bottom" />
 
-        {/* Layer 2: Ultra Crisp Reaching Hand with 3D Pop & Parallax */}
-        <div 
-          className="hero-reaching-hand-wrap"
-          style={{
-            transform: `translate(${mouseOffset.x * 24}px, ${mouseOffset.y * 16}px) scale(${1.02 + Math.abs(mouseOffset.x) * 0.02})`
-          }}
-        >
-          <img 
-            src="/images/reaching-hand-cutout.png" 
-            alt="KADEX MOTION Reaching Hand" 
-            className="hero-reaching-hand-img"
-          />
-        </div>
+        {/* Floating Frosted Category Pills Bar */}
+        <nav className="category-pills-bar" aria-label="Produktkategorien">
+          {MAYARI_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => handleSelectCategory(cat.id)}
+              className={`hero-pill ${cat.highlight ? 'is-hot' : ''} ${
+                activeCategory === cat.id ? 'is-selected' : ''
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </nav>
 
-        {/* Layer 3: Clean Foreground Editorial Content tailored to Dance Studio */}
-        <div className="hero-text-container">
-          <div className="hero-studio-tag">
-            <span className="tag-pulse"></span> CONTEMPORARY &amp; URBAN MOVEMENT STUDIO
-          </div>
-
-          <h1 className="hero-h1">
-            Reshaping Motion.
-            <span>Innovating, Disrupting, Redefining.</span>
-          </h1>
-
-          <p className="hero-studio-desc">
-            Das zeitgenössische Tanz- &amp; Movement-Studio für urbane Choreografie, Akrobatik und freie Bewegungskunst. Für Tänzer und Visionäre, die über Grenzen hinauswachsen.
-          </p>
-
-          <div className="hero-btn-row">
-            <a href="#classes" className="btn-primary-capsule">
-              CLASSES &amp; DROPS <ArrowDownRight size={15} />
-            </a>
-            <a href="#philosophy" className="btn-secondary-capsule">
-              STUDIO PHILOSOPHIE
-            </a>
-          </div>
+        {/* Hero Typography & Rectangular CTA Overlay */}
+        <div className="hero-center-overlay">
+          <h1 className="hero-headline">SQUISHY DROP</h1>
+          <p className="hero-subline">BIS ZU -50%</p>
+          <a
+            href="#shop"
+            className="hero-cta-btn"
+            onClick={(e) => {
+              e.preventDefault();
+              handleSelectCategory('hot-deals');
+            }}
+          >
+            JETZT ENTDECKEN
+          </a>
         </div>
       </section>
 
-      {/* Statement Ticker */}
-      <div className="statement-ticker">
+      {/* Neon Statement Ticker */}
+      <div className="neon-ticker">
         <div className="ticker-track">
-          <span>KADEX MOTION STUDIO</span>
-          <span>•</span>
-          <span>URBAN CHOREOGRAPHY</span>
-          <span>•</span>
-          <span>CONTEMPORARY FLOORWORK</span>
-          <span>•</span>
-          <span>FREESTYLE &amp; MUSICALITY</span>
-          <span>•</span>
-          <span>MOVEMENT OVER CONVENTIONS</span>
-          <span>•</span>
-          <span>PERMANENTE PRÄSENZ</span>
-          <span>•</span>
+          <span>MAYARI TRENDSTORE</span>
+          <span className="dot-pink">•</span>
+          <span>SLOW-RISING SQUISHIES</span>
+          <span className="dot-blue">•</span>
+          <span>VIRAL FIDGET TOYS</span>
+          <span className="dot-pink">•</span>
+          <span>NEON COLLECTOR DROPS</span>
+          <span className="dot-blue">•</span>
+          <span>BLITZVERSAND IN 1–3 TAGEN</span>
+          <span className="dot-pink">•</span>
+          <span>MAYARI TRENDSTORE</span>
+          <span className="dot-blue">•</span>
+          <span>SLOW-RISING SQUISHIES</span>
+          <span className="dot-pink">•</span>
+          <span>VIRAL FIDGET TOYS</span>
+          <span className="dot-blue">•</span>
         </div>
       </div>
 
-      {/* Classes & Drops Showcase */}
-      <section className="drops-section" id="classes">
-        <div className="section-container">
-          <div className="section-header">
-            <div>
-              <span className="section-subtitle">STUDIO PROGRAMM &amp; RELEASES</span>
-              <h2 className="section-title">Classes, Passes &amp; Dancewear</h2>
-            </div>
-            <div className="drop-filter-tabs desktop-only">
-              <button 
-                className={`filter-tab ${activeTab === 'all' ? 'active' : ''}`}
-                onClick={() => setActiveTab('all')}
-              >
-                Alles Anzeigen
-              </button>
-              {CLASSES_AND_DROPS.map(d => (
-                <button 
-                  key={d.id}
-                  className={`filter-tab ${activeTab === d.id ? 'active' : ''}`}
-                  onClick={() => setActiveTab(d.id)}
-                >
-                  {d.tag.split('//')[1]?.trim() || d.tag}
-                </button>
-              ))}
-            </div>
+      {/* Main Storefront Product Grid */}
+      <main className="shop-section" id="shop">
+        <div className="shop-header-row">
+          <div>
+            <span className="shop-kicker">SQUISHIES • TOYS • GADGETS • SETS</span>
+            <h2 className="shop-heading">
+              {activeCategory === 'all'
+                ? 'TRENDING DROPS'
+                : activeCategoryObj?.label || 'PRODUKTE'}
+            </h2>
           </div>
 
-          {CLASSES_AND_DROPS.filter(d => activeTab === 'all' || activeTab === d.id).map((drop) => (
-            <div key={drop.id} className="drop-block">
-              <div className="drop-banner">
-                <span className="drop-tag">{drop.tag}</span>
-                <span className="drop-edition">OFFIZIELLES STUDIO LINEUP</span>
-              </div>
+          <div className="shop-filter-controls">
+            <button
+              className={`shop-filter-btn ${activeCategory === 'all' ? 'active' : ''}`}
+              onClick={() => setActiveCategory('all')}
+            >
+              ALLE ({MAYARI_PRODUCTS.length})
+            </button>
+            {MAYARI_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                className={`shop-filter-btn ${cat.highlight ? 'is-deal' : ''} ${
+                  activeCategory === cat.id ? 'active' : ''
+                }`}
+                onClick={() => setActiveCategory(cat.id)}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
-              <div className="products-grid">
-                {drop.products.map((product) => (
-                  <div key={product.id} className="product-card">
-                    <div 
-                      className="product-image-wrap"
-                      onClick={() => setQuickViewProduct(product)}
+        {searchQuery.trim() && (
+          <div className="active-search-bar">
+            <span>
+              Suchergebnisse für: <strong>„{searchQuery}“</strong> ({filteredProducts.length})
+            </span>
+            <button className="clear-search-btn" onClick={() => setSearchQuery('')}>
+              Filter löschen <X size={14} />
+            </button>
+          </div>
+        )}
+
+        {filteredProducts.length === 0 ? (
+          <div className="empty-shop-state">
+            <p>Keine Produkte für diesen Filter gefunden.</p>
+            <button
+              className="hero-cta-btn"
+              onClick={() => {
+                setActiveCategory('all');
+                setSearchQuery('');
+              }}
+            >
+              ALLE PRODUKTE ANZEIGEN
+            </button>
+          </div>
+        ) : (
+          <div className="products-grid">
+            {filteredProducts.map((product) => {
+              const isWished = wishlist.some((w) => w.id === product.id);
+              return (
+                <article key={product.id} className="product-card">
+                  <div
+                    className="product-thumb-wrap"
+                    onClick={() => setQuickViewProduct(product)}
+                  >
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="product-thumb-img"
+                      loading="lazy"
+                    />
+                    {product.badge && (
+                      <span className={`product-badge ${product.badgeType || ''}`}>
+                        {product.badge}
+                      </span>
+                    )}
+                    <button
+                      className={`card-wish-btn ${isWished ? 'wished' : ''}`}
+                      onClick={(e) => toggleWishlist(product, e)}
+                      aria-label="Zur Wunschliste hinzufügen"
                     >
-                      <img 
-                        src={product.image} 
-                        alt={product.name}
-                        loading="lazy"
-                        className="product-image"
+                      <Heart
+                        size={17}
+                        fill={isWished ? '#ff2e93' : 'none'}
+                        stroke={isWished ? '#ff2e93' : '#ffffff'}
                       />
-                      <span className="product-category-tag">{product.category}</span>
-                      <div className="image-hover-overlay">
-                        <span>DETAILS ANSEHEN</span>
-                      </div>
-                    </div>
+                    </button>
+                    <div className="product-quickview-bar">DETAILS ANSEHEN</div>
+                  </div>
 
-                    <div className="product-info">
-                      <div className="product-header">
-                        <h3 className="product-name">{product.name}</h3>
+                  <div className="product-card-body">
+                    <div className="product-meta-row">
+                      <span className="product-cat-label">{product.categoryLabel}</span>
+                      <div className="product-price-group">
+                        {product.oldPrice && (
+                          <span className="product-old-price">{product.oldPrice}</span>
+                        )}
                         <span className="product-price">{product.price}</span>
                       </div>
-                      <p className="product-desc">{product.description}</p>
-
-                      <div className="product-actions">
-                        <button 
-                          className="btn-add-bag"
-                          onClick={() => addToCart(product)}
-                        >
-                          <span>ZUM BAG HINZUFÜGEN</span>
-                          <Plus size={16} />
-                        </button>
-                      </div>
                     </div>
+
+                    <h3
+                      className="product-title"
+                      onClick={() => setQuickViewProduct(product)}
+                    >
+                      {product.name}
+                    </h3>
+                    <p className="product-subtitle">{product.subtitle}</p>
+
+                    <button
+                      className="add-to-cart-btn"
+                      onClick={() => addToCart(product)}
+                    >
+                      <ShoppingBag size={15} />
+                      <span>IN DEN WARENKORB</span>
+                    </button>
                   </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Editorial Split Section 1: DANCE & EVOLUTION */}
-      <section className="editorial-section" id="evolution">
-        <div className="editorial-grid">
-          <div className="editorial-image-column">
-            <div className="editorial-image-box">
-              <img 
-                src="/images/zGc0hDZYTJp8XDkS74qguGuKk.jpeg" 
-                alt="Kadex Motion Dance Studio" 
-                className="editorial-image"
-              />
-              <div className="editorial-floating-badge">
-                01 // DANCE LAB &amp; PRACTICE
-              </div>
-            </div>
+                </article>
+              );
+            })}
           </div>
+        )}
+      </main>
 
-          <div className="editorial-text-column">
-            <span className="editorial-label">MOVEMENT CULTURE</span>
-            <h2 className="editorial-title">BEYOND MOVEMENT</h2>
-            <p className="editorial-paragraph">
-              Bei <strong>KADEX MOTION</strong> begreifen wir Tanz nicht als bloße Wiederholung von Schritten, sondern als pure architektonische Kraft. Hier treffen rohe urbane Energie und zeitgenössische Körperbeherrschung aufeinander.
+      {/* Spotlight Neon Feature: Mystery Collector Box */}
+      <section className="mystery-spotlight">
+        <div className="spotlight-card">
+          <div className="spotlight-content">
+            <span className="spotlight-tag">
+              <Sparkles size={13} /> EXKLUSIVER STORE DROP
+            </span>
+            <h2 className="spotlight-title">MAYARI COLLECTOR MYSTERY BOX</h2>
+            <p className="spotlight-desc">
+              Unsere limitierte Holografie-Box vollgepackt mit den beliebtesten Jumbo-Squishies, Taba-Jelly-Pfoten und viralen Fidget-Gadgets. Garantiert über 69,00 € Warenwert!
             </p>
-            <p className="editorial-paragraph secondary">
-              Vom ersten Floorwork-Drop bis zum fortgeschrittenen Choreografie-Intensiv: Wir schaffen den geschützten Raum für authentischen Ausdruck, technische Exzellenz und echte Community.
-            </p>
-            <div className="editorial-stat-row">
-              <div className="stat-item">
-                <span className="stat-number">24+</span>
-                <span className="stat-desc">Weekly Classes</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-number">12</span>
-                <span className="stat-desc">Master Mentors</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-number">∞</span>
-                <span className="stat-desc">Pure Expression</span>
-              </div>
+            <div className="spotlight-price-row">
+              <span className="spotlight-price">{mysteryBoxProduct.price}</span>
+              <span className="spotlight-old">{mysteryBoxProduct.oldPrice}</span>
+              <span className="spotlight-save">DU SPARST 50%</span>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Editorial Split Section 2: STUDIO PHILOSOPHY */}
-      <section className="editorial-section reverse" id="philosophy">
-        <div className="editorial-grid">
-          <div className="editorial-image-column">
-            <div className="editorial-image-box landscape">
-              <img 
-                src="/images/uBQtOYfQl5KgLKa8PftYGwJwdk.jpeg" 
-                alt="Kadex Motion Philosophy" 
-                className="editorial-image"
-              />
-              <div className="editorial-floating-badge">
-                02 // DISCIPLINE &amp; FREEDOM
-              </div>
-            </div>
-          </div>
-
-          <div className="editorial-text-column">
-            <span className="editorial-label">UNSERE PHILOSOPHIE</span>
-            <h2 className="editorial-title">THE ARCHITECTURAL DISCIPLINE</h2>
-            <p className="editorial-paragraph">
-              Wir reduzieren Bewegung auf ihre kraftvollste Essenz. Kein Posing, keine leeren Gesten. Jede Isolation, jede Dynamik und jeder Rhythmuswechsel ist eine bewusste Entscheidung.
-            </p>
-            <p className="editorial-paragraph secondary">
-              Unser Studio ist die Werkbank für Körper und Geist. Raum für diejenigen, die Bewegung neu definieren und den Puls der Gegenwart spüren wollen.
-            </p>
-            <a href="#classes" className="editorial-cta-link">
-              ALLE CLASSES ENTDECKEN <ArrowUpRight size={18} />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Studio Space & Movement Philosophy - 100% Clean Minimalist Dance Studio Banner */}
-      <section className="studio-focus-banner">
-        <div className="studio-focus-container">
-          <div className="focus-header">
-            <span className="focus-badge">KADEX MOVEMENT SANCTUARY</span>
-            <h2 className="focus-title">BUILT FOR DANCERS &amp; CREATORS</h2>
-            <p className="focus-subtitle">
-              Akustisch optimiert, federnder Hochleistungs-Tanzboden und modernstes Lichtdesign. Ein Raum ohne Ablenkung, geschaffen für pure Körperbeherrschung.
-            </p>
-          </div>
-
-          <div className="focus-stats-row">
-            <div className="focus-stat-card">
-              <span className="focus-stat-num">350 m²</span>
-              <span className="focus-stat-title">SCHWINGBODEN</span>
-              <p className="focus-stat-desc">Gelenkschonender Harlequin-Sportboden für Floorwork &amp; Akrobatik.</p>
-            </div>
-
-            <div className="focus-stat-card">
-              <span className="focus-stat-num">360°</span>
-              <span className="focus-stat-title">SURROUND SOUND</span>
-              <p className="focus-stat-desc">Präzise Studio-Akustik für tiefste musikalische Frequenz-Wahrnehmung.</p>
-            </div>
-
-            <div className="focus-stat-card">
-              <span className="focus-stat-num">24 / 7</span>
-              <span className="focus-stat-title">CREATIVE ACCESS</span>
-              <p className="focus-stat-desc">Open-Practice Slots für Mitglieder &amp; freies Proben abseits der Kurse.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Newsletter / Studio Registry */}
-      <section className="newsletter-section" id="newsletter">
-        <div className="newsletter-box">
-          <div className="newsletter-text">
-            <span className="newsletter-badge">STUDIO REGISTRY</span>
-            <h2 className="newsletter-title">Werde Teil der KADEX Community</h2>
-            <p className="newsletter-sub">
-              Erhalte exklusive Einladungen zu Gast-Workshops internationaler Tänzer, Probestunden und privaten Jam Sessions.
-            </p>
-          </div>
-
-          <form className="newsletter-form" onSubmit={handleSubscribe}>
-            <div className="input-group">
-              <input 
-                type="email" 
-                required 
-                placeholder="deine.email@kadexmotion.com"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                className="newsletter-input"
-              />
-              <button type="submit" className="newsletter-submit">
-                {newsletterDone ? <Check size={18} /> : <span>ANMELDEN</span>}
+            <div className="spotlight-actions">
+              <button
+                className="neon-primary-btn"
+                onClick={() => addToCart(mysteryBoxProduct)}
+              >
+                BOX IN DEN WARENKORB <Plus size={16} />
+              </button>
+              <button
+                className="neon-outline-btn"
+                onClick={() => setQuickViewProduct(mysteryBoxProduct)}
+              >
+                INHALT ANSEHEN
               </button>
             </div>
-            {newsletterDone && (
-              <p className="success-msg">Willkommen im Studio. Wir haben dich auf die Gästeliste gesetzt.</p>
+          </div>
+
+          <div className="spotlight-media">
+            <img
+              src="/images/products/mystery-box.jpg"
+              alt="MAYARI Collector Mystery Box"
+              className="spotlight-img"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Trust / Store USPs */}
+      <section className="usp-strip">
+        <div className="usp-grid">
+          <div className="usp-card">
+            <div className="usp-icon pink">
+              <Truck size={22} />
+            </div>
+            <h3>1–3 Tage Blitzversand</h3>
+            <p>Direkt aus Deutschland verschickt — versandkostenfrei ab 39 € Bestellwert.</p>
+          </div>
+          <div className="usp-card">
+            <div className="usp-icon blue">
+              <ShieldCheck size={22} />
+            </div>
+            <h3>Geprüfte Soft-Materialien</h3>
+            <p>Schadstofffreies Memory-PU und Taba-Silikon für langlebigen Squeeze-Spaß.</p>
+          </div>
+          <div className="usp-card">
+            <div className="usp-icon pink">
+              <Zap size={22} />
+            </div>
+            <h3>Wöchentliche Trend-Drops</h3>
+            <p>Die neuesten TikTok-Squishies &amp; Pocket-Gadgets immer zuerst bei MAYARI.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* MAYARI Club Newsletter */}
+      <section className="club-newsletter">
+        <div className="club-card">
+          <div className="club-text">
+            <span className="club-label">MAYARI CLUB VIP</span>
+            <h2>10% RABATT AUF DEINEN ERSTEN DROP</h2>
+            <p>
+              Trag dich ein für Early Access zu neuen Squishy-Kollektionen, Restocks und geheimen Flash-Sales.
+            </p>
+          </div>
+          <div className="club-form-wrap">
+            {newsletterDone ? (
+              <div className="club-success">
+                <Check size={18} /> Willkommen im MAYARI Club! Dein 10% Code: <strong>MAYARI10</strong>
+              </div>
+            ) : (
+              <form className="club-form" onSubmit={handleNewsletterSubmit}>
+                <input
+                  type="email"
+                  required
+                  placeholder="deine.email@beispiel.de"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                />
+                <button type="submit">
+                  ANMELDEN <ArrowRight size={15} />
+                </button>
+              </form>
             )}
-          </form>
+          </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="footer-section">
-        <div className="footer-top">
-          <div className="footer-brand-col">
-            <h3 className="footer-logo">KADEX MOTION</h3>
-            <p className="footer-subtext">
-              Contemporary &amp; Urban Movement Studio. Redefining dance through discipline, passion, and artistic freedom.
+      <footer className="mayari-footer">
+        <div className="footer-inner">
+          <div className="footer-brand">
+            <img
+              src="/images/mayari-logo.png"
+              alt="MAYARI Trendstore"
+              className="footer-logo-img"
+            />
+            <p>
+              Dein Trendstore für hochwertige Slow-Rising Squishies, Taba Jellys, Fidget Toys und angesagte Pocket-Gadgets.
             </p>
           </div>
 
-          <div className="footer-nav-col">
-            <span className="footer-col-title">STUDIO</span>
-            <a href="#classes">Kursplan &amp; Drop-ins</a>
-            <a href="#philosophy">Studio Philosophie</a>
-            <a href="#evolution">Movement Culture</a>
+          <div className="footer-col">
+            <h4>KATEGORIEN</h4>
+            <button onClick={() => handleSelectCategory('hot-deals')}>Hot Deals</button>
+            <button onClick={() => handleSelectCategory('squishies')}>Squishies</button>
+            <button onClick={() => handleSelectCategory('toys')}>Fidget Toys</button>
+            <button onClick={() => handleSelectCategory('gadgets')}>Gadgets</button>
+            <button onClick={() => handleSelectCategory('sets')}>Mystery Sets</button>
           </div>
 
-          <div className="footer-nav-col">
-            <span className="footer-col-title">SERVICE</span>
-            <a href="#">Preise &amp; Mitgliedschaften</a>
-            <a href="#">Studio Rental / Vermietung</a>
-            <a href="#">Hausordnung</a>
-            <a href="#">Impressum &amp; Datenschutz</a>
+          <div className="footer-col">
+            <h4>SERVICE</h4>
+            <a href="#shop">Versand &amp; Zahlung</a>
+            <a href="#shop">Retourenportal</a>
+            <a href="#shop">Produktsicherheit (CE)</a>
+            <button onClick={() => setAccountModalOpen(true)}>MAYARI Club</button>
           </div>
 
-          <div className="footer-nav-col">
-            <span className="footer-col-title">LOCATION</span>
-            <p className="footer-text-muted">Studio Center Berlin / Zurich</p>
-            <p className="footer-text-muted">info@kadexmotion.com</p>
+          <div className="footer-col">
+            <h4>RECHTLICHES</h4>
+            <a href="#shop">Impressum</a>
+            <a href="#shop">Datenschutz</a>
+            <a href="#shop">AGB</a>
+            <a href="#shop">Widerruf</a>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <p>© 2026 KADEX MOTION DANCE STUDIO. Alle Rechte vorbehalten.</p>
-          <div className="footer-extra">
-            <span>OFFICIAL STUDIO ARCHIVE</span>
-            <span>•</span>
-            <a href="#">
-              KADEX MOVEMENT LAB
-            </a>
-          </div>
+          <span>© 2026 MAYARI Trendstore. Alle Rechte vorbehalten.</span>
+          <span>SQUISHIES • TOYS • GADGETS • MORE</span>
         </div>
       </footer>
 
-      {/* Quick View Modal */}
-      {quickViewProduct && (
-        <div className="modal-backdrop" onClick={() => setQuickViewProduct(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <button 
-              className="modal-close" 
-              onClick={() => setQuickViewProduct(null)}
-            >
-              <X size={20} />
-            </button>
-            <div className="modal-grid">
-              <div className="modal-img-wrap">
-                <img src={quickViewProduct.image} alt={quickViewProduct.name} />
-              </div>
-              <div className="modal-details">
-                <span className="modal-category">{quickViewProduct.category}</span>
-                <h3 className="modal-title">{quickViewProduct.name}</h3>
-                <p className="modal-price">{quickViewProduct.price}</p>
-                <p className="modal-desc">{quickViewProduct.description}</p>
-                
-                <div className="modal-feature-list">
-                  <div>• Exklusiver Zugang im KADEX Movement Studio</div>
-                  <div>• Betreuung durch erfahrene Dozenten &amp; Performer</div>
-                  <div>• Maximale Gruppengröße für intensive Förderung</div>
-                </div>
+      {/* Search Overlay */}
+      {searchOpen && (
+        <div className="overlay-backdrop" onClick={() => setSearchOpen(false)}>
+          <div className="search-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="search-input-row">
+              <Search size={20} className="search-icon-muted" />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Nach Mochi Cat, Donut Squishy, Fidget oder Sets suchen..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    setSearchOpen(false);
+                    document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+              />
+              <button onClick={() => setSearchOpen(false)} aria-label="Suche schließen">
+                <X size={20} />
+              </button>
+            </div>
 
-                <button 
-                  className="btn-primary full-width"
-                  onClick={() => {
-                    addToCart(quickViewProduct);
-                    setQuickViewProduct(null);
-                  }}
-                >
-                  ZUM BAG HINZUFÜGEN — {quickViewProduct.price}
-                </button>
+            <div className="search-suggestions">
+              <span className="search-sugg-label">
+                {searchQuery.trim() ? 'PASSENDE PRODUKTE' : 'BELIEBTE PRODUKTE'}
+              </span>
+              <div className="search-results-list">
+                {searchResults.map((p) => (
+                  <div
+                    key={p.id}
+                    className="search-result-item"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      setQuickViewProduct(p);
+                    }}
+                  >
+                    <img src={p.image} alt={p.name} />
+                    <div>
+                      <h4>{p.name}</h4>
+                      <span>
+                        {p.categoryLabel} • {p.price}
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Interactive Cart */}
-      {cartOpen && (
-        <div className="cart-drawer-overlay" onClick={() => setCartOpen(false)}>
-          <div className="cart-drawer" onClick={(e) => e.stopPropagation()}>
-            <div className="cart-header">
-              <div className="cart-header-title">
-                <h3>STUDIO BAG</h3>
-                <span className="cart-header-count">({cartItemCount})</span>
-              </div>
-              <button 
-                className="cart-close-btn" 
-                onClick={() => setCartOpen(false)}
-              >
-                <X size={20} />
+      {/* Slide-out Navigation Drawer (Hamburger) */}
+      {mobileMenuOpen && (
+        <div className="drawer-backdrop" onClick={() => setMobileMenuOpen(false)}>
+          <div className="nav-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="drawer-header">
+              <img
+                src="/images/mayari-logo.png"
+                alt="MAYARI Trendstore"
+                className="drawer-logo-img"
+              />
+              <button onClick={() => setMobileMenuOpen(false)} aria-label="Menü schließen">
+                <X size={22} />
               </button>
             </div>
 
-            <div className="cart-body">
-              {cart.length === 0 ? (
-                <div className="empty-cart-state">
-                  <ShoppingBag size={48} strokeWidth={1} />
-                  <p className="empty-cart-title">Dein Bag ist noch leer</p>
-                  <p className="empty-cart-desc">Wähle Masterclasses, Pässe oder Studio-Dancewear.</p>
-                  <button 
-                    className="btn-primary" 
-                    onClick={() => setCartOpen(false)}
+            <div className="drawer-nav-list">
+              <button
+                className="drawer-nav-item"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleSelectCategory('all');
+                }}
+              >
+                ALLE PRODUKTE
+              </button>
+              {MAYARI_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  className={`drawer-nav-item ${cat.highlight ? 'hot' : ''}`}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleSelectCategory(cat.id);
+                  }}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Wishlist Drawer */}
+      {wishlistOpen && (
+        <div className="drawer-backdrop" onClick={() => setWishlistOpen(false)}>
+          <div className="side-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="drawer-header">
+              <h3>WUNSCHLISTE ({wishlist.length})</h3>
+              <button onClick={() => setWishlistOpen(false)}>
+                <X size={22} />
+              </button>
+            </div>
+
+            <div className="drawer-body">
+              {wishlist.length === 0 ? (
+                <div className="drawer-empty">
+                  <Heart size={42} strokeWidth={1.2} />
+                  <p>Deine Wunschliste ist noch leer.</p>
+                </div>
+              ) : (
+                <div className="drawer-items">
+                  {wishlist.map((item) => (
+                    <div key={item.id} className="drawer-item-card">
+                      <img src={item.image} alt={item.name} />
+                      <div className="drawer-item-info">
+                        <h4>{item.name}</h4>
+                        <span className="drawer-item-price">{item.price}</span>
+                        <div className="drawer-item-actions">
+                          <button
+                            className="mini-action-btn"
+                            onClick={() => {
+                              setWishlistOpen(false);
+                              addToCart(item);
+                            }}
+                          >
+                            IN WARENKORB
+                          </button>
+                          <button
+                            className="mini-remove-btn"
+                            onClick={() => toggleWishlist(item)}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Shopping Cart Drawer */}
+      {cartOpen && (
+        <div className="drawer-backdrop" onClick={() => setCartOpen(false)}>
+          <div className="side-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="drawer-header">
+              <h3>WARENKORB ({totalItems})</h3>
+              <button onClick={() => setCartOpen(false)}>
+                <X size={22} />
+              </button>
+            </div>
+
+            <div className="drawer-body">
+              {checkoutDone ? (
+                <div className="drawer-empty">
+                  <Check size={48} className="check-neon" />
+                  <h4>Bestellanfrage vorgemerkt!</h4>
+                  <p>
+                    Vielen Dank für deinen Testkauf im MAYARI Trendstore. Deine Auswahl wurde bestätigt.
+                  </p>
+                  <button
+                    className="neon-primary-btn"
+                    onClick={() => {
+                      setCart([]);
+                      setCheckoutDone(false);
+                      setCartOpen(false);
+                    }}
                   >
-                    PROGRAMM DURCHSUCHEN
+                    WEITER SHOPPEN
+                  </button>
+                </div>
+              ) : cart.length === 0 ? (
+                <div className="drawer-empty">
+                  <ShoppingBag size={42} strokeWidth={1.2} />
+                  <p>Dein Warenkorb ist noch leer.</p>
+                  <button
+                    className="neon-outline-btn"
+                    onClick={() => {
+                      setCartOpen(false);
+                      handleSelectCategory('hot-deals');
+                    }}
+                  >
+                    HOT DEALS ENTDECKEN
                   </button>
                 </div>
               ) : (
-                <div className="cart-items-list">
+                <div className="drawer-items">
                   {cart.map((item) => (
-                    <div key={item.id} className="cart-item">
-                      <img src={item.image} alt={item.name} className="cart-item-img" />
-                      <div className="cart-item-details">
-                        <div className="cart-item-top">
-                          <h4 className="cart-item-name">{item.name}</h4>
-                          <span className="cart-item-price">{item.price}</span>
-                        </div>
-                        <span className="cart-item-category">{item.category}</span>
-                        <div className="cart-item-controls">
-                          <div className="qty-picker">
+                    <div key={item.id} className="drawer-item-card">
+                      <img src={item.image} alt={item.name} />
+                      <div className="drawer-item-info">
+                        <h4>{item.name}</h4>
+                        <span className="drawer-item-price">{item.price}</span>
+                        <div className="qty-row">
+                          <div className="qty-box">
                             <button onClick={() => updateQty(item.id, -1)}>
-                              <Minus size={12} />
+                              <Minus size={13} />
                             </button>
                             <span>{item.qty}</span>
                             <button onClick={() => updateQty(item.id, 1)}>
-                              <Plus size={12} />
+                              <Plus size={13} />
                             </button>
                           </div>
-                          <button 
-                            className="remove-item-btn" 
-                            onClick={() => updateQty(item.id, -item.qty)}
+                          <button
+                            className="mini-remove-btn"
+                            onClick={() => removeFromCart(item.id)}
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={15} />
                           </button>
                         </div>
                       </div>
@@ -585,46 +819,131 @@ export default function App() {
               )}
             </div>
 
-            {cart.length > 0 && (
-              <div className="cart-footer">
-                <div className="cart-summary-line">
-                  <span>Buchung &amp; Bestätigung</span>
-                  <span className="free-tag">SOFORTIGE FREISCHALTUNG</span>
+            {cart.length > 0 && !checkoutDone && (
+              <div className="drawer-footer">
+                <div className="cart-total-row">
+                  <span>Zwischensumme</span>
+                  <strong>{formatEur(totalPrice)}</strong>
                 </div>
-                <div className="cart-total-line">
-                  <span>Gesamtbetrag</span>
-                  <span className="cart-total-amount">${cartTotal.toFixed(2)}</span>
-                </div>
-                <button 
-                  className="btn-checkout" 
-                  onClick={() => alert(`Weiterleitung zur Studio-Buchung für $${cartTotal.toFixed(2)} USD`)}
+                <p className="shipping-note">
+                  {totalPrice >= 39
+                    ? 'Kostenloser Versand freigeschaltet!'
+                    : `Noch ${formatEur(39 - totalPrice)} bis zum Gratis-Versand`}
+                </p>
+                <button
+                  className="neon-primary-btn full"
+                  onClick={() => setCheckoutDone(true)}
                 >
-                  BUCHUNG ABSCHLIESSEN // ${cartTotal.toFixed(2)}
+                  ZUR KASSE • {formatEur(totalPrice)}
                 </button>
               </div>
             )}
           </div>
         </div>
       )}
-    </div>
-  );
-}
 
-// Helper arrow icon
-function ArrowDownRight(props) {
-  return (
-    <svg 
-      width={props.size || 16} 
-      height={props.size || 16} 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round"
-    >
-      <line x1="7" y1="7" x2="17" y2="17" />
-      <polyline points="17 7 17 17 7 17" />
-    </svg>
+      {/* Account / MAYARI Club Modal */}
+      {accountModalOpen && (
+        <div className="overlay-backdrop" onClick={() => setAccountModalOpen(false)}>
+          <div className="club-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="modal-close-btn"
+              onClick={() => setAccountModalOpen(false)}
+              aria-label="Schließen"
+            >
+              <X size={20} />
+            </button>
+            <img
+              src="/images/mayari-logo.png"
+              alt="MAYARI Trendstore"
+              className="modal-logo-img"
+            />
+            <h3>MAYARI Club Account</h3>
+            <p>
+              Sammle Squishy-Points bei jeder Bestellung, speichere deine Favoriten und sichere dir exklusiven Vorabzugang zu limitierten Drops.
+            </p>
+            <div className="club-perks">
+              <div>
+                <Check size={16} /> 10% Willkommens-Bonus (Code: MAYARI10)
+              </div>
+              <div>
+                <Check size={16} /> Früher Zugang zu neuen Squishy &amp; Gadget Drops
+              </div>
+              <div>
+                <Check size={16} /> Exklusive VIP Mystery Box Preise
+              </div>
+            </div>
+            <button
+              className="neon-primary-btn full"
+              onClick={() => {
+                setAccountModalOpen(false);
+                document.querySelector('.club-newsletter')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              JETZT KOSTENLOS BEITRETEN
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Product Quick View Modal */}
+      {quickViewProduct && (
+        <div className="overlay-backdrop" onClick={() => setQuickViewProduct(null)}>
+          <div className="quickview-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="modal-close-btn"
+              onClick={() => setQuickViewProduct(null)}
+              aria-label="Schließen"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="qv-grid">
+              <div className="qv-img-box">
+                <img src={quickViewProduct.image} alt={quickViewProduct.name} />
+                {quickViewProduct.badge && (
+                  <span className={`product-badge ${quickViewProduct.badgeType || ''}`}>
+                    {quickViewProduct.badge}
+                  </span>
+                )}
+              </div>
+
+              <div className="qv-info">
+                <span className="shop-kicker">{quickViewProduct.categoryLabel}</span>
+                <h2>{quickViewProduct.name}</h2>
+                <div className="qv-price-row">
+                  <span className="qv-price">{quickViewProduct.price}</span>
+                  {quickViewProduct.oldPrice && (
+                    <span className="qv-old-price">{quickViewProduct.oldPrice}</span>
+                  )}
+                </div>
+                <p className="qv-desc">{quickViewProduct.description}</p>
+
+                <ul className="qv-specs">
+                  {quickViewProduct.specs?.map((spec, idx) => (
+                    <li key={idx}>
+                      <Check size={14} /> {spec}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="qv-actions">
+                  <button
+                    className="neon-primary-btn full"
+                    onClick={() => {
+                      const prod = quickViewProduct;
+                      setQuickViewProduct(null);
+                      addToCart(prod);
+                    }}
+                  >
+                    IN DEN WARENKORB • {quickViewProduct.price}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
