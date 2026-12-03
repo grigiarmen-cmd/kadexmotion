@@ -178,6 +178,9 @@ export default function App() {
                 alt="MAYARI Trendstore"
                 className="mayari-logo-img"
               />
+              <span className="logo-subline">
+                SQUISHIES <span className="logo-dot">•</span> TOYS <span className="logo-dot">•</span> GADGETS <span className="logo-dot">•</span> MORE
+              </span>
             </a>
           </div>
 
@@ -196,6 +199,9 @@ export default function App() {
               alt="MAYARI Trendstore"
               className="mayari-logo-img"
             />
+            <span className="logo-subline">
+              SQUISHIES <span className="logo-dot">•</span> TOYS <span className="logo-dot">•</span> GADGETS <span className="logo-dot">•</span> MORE
+            </span>
           </a>
 
           <div className="header-right">
@@ -283,16 +289,14 @@ export default function App() {
           ))}
         </nav>
 
-        {/* Hero Typography & Rectangular CTA Overlay */}
+        {/* Rectangular CTA Overlay */}
         <div className="hero-center-overlay">
-          <h1 className="hero-headline">SQUISHY DROP</h1>
-          <p className="hero-subline">BIS ZU -50%</p>
           <a
             href="#shop"
             className="hero-cta-btn"
             onClick={(e) => {
               e.preventDefault();
-              handleSelectCategory('hot-deals');
+              handleSelectCategory('all');
             }}
           >
             JETZT ENTDECKEN
@@ -300,25 +304,27 @@ export default function App() {
         </div>
       </section>
 
-      {/* Neon Statement Ticker */}
-      <div className="neon-ticker">
+      {/* Scrolling Categories Ticker */}
+      <div className="neon-ticker" aria-label="Kategorien Schnellauswahl">
         <div className="ticker-track">
-          <span>MAYARI TRENDSTORE</span>
-          <span className="dot-pink">•</span>
-          <span>SLOW-RISING SQUISHIES</span>
-          <span className="dot-blue">•</span>
-          <span>VIRAL FIDGET TOYS</span>
-          <span className="dot-pink">•</span>
-          <span>NEON COLLECTOR DROPS</span>
-          <span className="dot-blue">•</span>
-          <span>BLITZVERSAND IN 1–3 TAGEN</span>
-          <span className="dot-pink">•</span>
-          <span>MAYARI TRENDSTORE</span>
-          <span className="dot-blue">•</span>
-          <span>SLOW-RISING SQUISHIES</span>
-          <span className="dot-pink">•</span>
-          <span>VIRAL FIDGET TOYS</span>
-          <span className="dot-blue">•</span>
+          {[0, 1, 2].map((loopIdx) => (
+            <React.Fragment key={loopIdx}>
+              {MAYARI_CATEGORIES.map((cat, idx) => (
+                <React.Fragment key={`${loopIdx}-${cat.id}`}>
+                  <button
+                    type="button"
+                    className={`ticker-cat-btn ${cat.highlight ? 'is-hot' : ''} ${
+                      activeCategory === cat.id ? 'is-active' : ''
+                    }`}
+                    onClick={() => handleSelectCategory(cat.id)}
+                  >
+                    {cat.label}
+                  </button>
+                  <span className={idx % 2 === 0 ? 'dot-blue' : 'dot-pink'}>•</span>
+                </React.Fragment>
+              ))}
+            </React.Fragment>
+          ))}
         </div>
       </div>
 
@@ -326,10 +332,10 @@ export default function App() {
       <main className="shop-section" id="shop">
         <div className="shop-header-row">
           <div>
-            <span className="shop-kicker">SQUISHIES • TOYS • GADGETS • SETS</span>
+            <span className="shop-kicker">SQUISHIES • TOYS • GADGETS • MORE</span>
             <h2 className="shop-heading">
               {activeCategory === 'all'
-                ? 'TRENDING DROPS'
+                ? 'UNSERE HIGHLIGHTS'
                 : activeCategoryObj?.label || 'PRODUKTE'}
             </h2>
           </div>
@@ -559,18 +565,21 @@ export default function App() {
               alt="MAYARI Trendstore"
               className="footer-logo-img"
             />
+            <span className="logo-subline footer-subline">
+              SQUISHIES <span className="logo-dot">•</span> TOYS <span className="logo-dot">•</span> GADGETS <span className="logo-dot">•</span> MORE
+            </span>
             <p>
-              Dein Trendstore für hochwertige Slow-Rising Squishies, Taba Jellys, Fidget Toys und angesagte Pocket-Gadgets.
+              Dein Trendstore für hochwertige Slow-Rising Squishies, Plüsch &amp; Figuren, Fidget Toys und angesagte Gadgets.
             </p>
           </div>
 
           <div className="footer-col">
             <h4>KATEGORIEN</h4>
-            <button onClick={() => handleSelectCategory('hot-deals')}>Hot Deals</button>
-            <button onClick={() => handleSelectCategory('squishies')}>Squishies</button>
-            <button onClick={() => handleSelectCategory('toys')}>Fidget Toys</button>
-            <button onClick={() => handleSelectCategory('gadgets')}>Gadgets</button>
-            <button onClick={() => handleSelectCategory('sets')}>Mystery Sets</button>
+            {MAYARI_CATEGORIES.map((cat) => (
+              <button key={cat.id} onClick={() => handleSelectCategory(cat.id)}>
+                {cat.label}
+              </button>
+            ))}
           </div>
 
           <div className="footer-col">
@@ -781,10 +790,10 @@ export default function App() {
                     className="neon-outline-btn"
                     onClick={() => {
                       setCartOpen(false);
-                      handleSelectCategory('hot-deals');
+                      handleSelectCategory('angebote');
                     }}
                   >
-                    HOT DEALS ENTDECKEN
+                    ANGEBOTE ENTDECKEN
                   </button>
                 </div>
               ) : (
