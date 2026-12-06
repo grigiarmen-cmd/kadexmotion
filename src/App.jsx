@@ -58,9 +58,17 @@ export default function App() {
 
   const handleSelectCategory = (catId) => {
     setActiveCategory(catId);
-    const shopEl = document.getElementById('shop');
-    if (shopEl) {
-      shopEl.scrollIntoView({ behavior: 'smooth' });
+    if (catId === 'all') {
+      const shopEl = document.getElementById('shop');
+      if (shopEl) shopEl.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    const sectionEl = document.getElementById(`section-${catId}`);
+    if (sectionEl) {
+      sectionEl.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      const shopEl = document.getElementById('shop');
+      if (shopEl) shopEl.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -103,19 +111,80 @@ export default function App() {
   const totalPrice = cart.reduce((acc, item) => acc + item.rawPrice * item.qty, 0);
 
   const filteredProducts = useMemo(() => {
-    return MAYARI_PRODUCTS.filter((product) => {
-      const matchesCategory =
-        activeCategory === 'all' || product.categories.includes(activeCategory);
-      const q = searchQuery.trim().toLowerCase();
-      const matchesQuery =
-        !q ||
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return MAYARI_PRODUCTS;
+    return MAYARI_PRODUCTS.filter(
+      (product) =>
         product.name.toLowerCase().includes(q) ||
         product.subtitle.toLowerCase().includes(q) ||
         product.categoryLabel.toLowerCase().includes(q) ||
-        product.description.toLowerCase().includes(q);
-      return matchesCategory && matchesQuery;
-    });
-  }, [activeCategory, searchQuery]);
+        product.description.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
+
+  const renderProductCard = (product, keyPrefix = '') => {
+    const isWished = wishlist.some((w) => w.id === product.id);
+    return (
+      <article key={`${keyPrefix}${product.id}`} className="product-card">
+        <div
+          className={`product-thumb-wrap ${product.whiteBg ? 'is-light-bg' : ''}`}
+          onClick={() => setQuickViewProduct(product)}
+        >
+          <img
+            src={product.image}
+            alt={product.name}
+            className="product-thumb-img"
+            loading="lazy"
+          />
+          {product.badge && (
+            <span className={`product-badge ${product.badgeType || ''}`}>
+              {product.badge}
+            </span>
+          )}
+          <button
+            className={`card-wish-btn ${isWished ? 'wished' : ''}`}
+            onClick={(e) => toggleWishlist(product, e)}
+            aria-label="Zur Wunschliste hinzufügen"
+          >
+            <Heart
+              size={17}
+              fill={isWished ? '#00c2ff' : 'none'}
+              stroke={isWished ? '#00c2ff' : '#ffffff'}
+            />
+          </button>
+          <div className="product-quickview-bar">DETAILS ANSEHEN</div>
+        </div>
+
+        <div className="product-card-body">
+          <div className="product-meta-row">
+            <span className="product-cat-label">{product.categoryLabel}</span>
+            <div className="product-price-group">
+              {product.oldPrice && (
+                <span className="product-old-price">{product.oldPrice}</span>
+              )}
+              <span className="product-price">{product.price}</span>
+            </div>
+          </div>
+
+          <h3
+            className="product-title"
+            onClick={() => setQuickViewProduct(product)}
+          >
+            {product.name}
+          </h3>
+          <p className="product-subtitle">{product.subtitle}</p>
+
+          <button
+            className="add-to-cart-btn"
+            onClick={() => addToCart(product)}
+          >
+            <ShoppingBag size={15} />
+            <span>IN DEN WARENKORB</span>
+          </button>
+        </div>
+      </article>
+    );
+  };
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -328,173 +397,104 @@ export default function App() {
         </div>
       </div>
 
-      {/* Main Storefront Product Grid */}
+      {/* Main Storefront Organized by Category Sections */}
       <main className="shop-section" id="shop">
-        <div className="shop-header-row">
-          <div>
-            <span className="shop-kicker">SQUISHIES • TOYS • GADGETS • MORE</span>
-            <h2 className="shop-heading">
-              {activeCategory === 'all'
-                ? 'UNSERE HIGHLIGHTS'
-                : activeCategoryObj?.label || 'PRODUKTE'}
-            </h2>
-          </div>
-
-          <div className="shop-filter-controls">
-            <button
-              className={`shop-filter-btn ${activeCategory === 'all' ? 'active' : ''}`}
-              onClick={() => setActiveCategory('all')}
-            >
-              ALLE ({MAYARI_PRODUCTS.length})
-            </button>
-            {MAYARI_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                className={`shop-filter-btn ${cat.highlight ? 'is-deal' : ''} ${
-                  activeCategory === cat.id ? 'active' : ''
-                }`}
-                onClick={() => setActiveCategory(cat.id)}
-              >
-                {cat.label}
+        {searchQuery.trim() ? (
+          <>
+            <div className="active-search-bar">
+              <span>
+                Suchergebnisse für: <strong>„{searchQuery}“</strong> ({filteredProducts.length})
+              </span>
+              <button className="clear-search-btn" onClick={() => setSearchQuery('')}>
+                Suche zurücksetzen <X size={14} />
               </button>
-            ))}
-          </div>
-        </div>
-
-        {searchQuery.trim() && (
-          <div className="active-search-bar">
-            <span>
-              Suchergebnisse für: <strong>„{searchQuery}“</strong> ({filteredProducts.length})
-            </span>
-            <button className="clear-search-btn" onClick={() => setSearchQuery('')}>
-              Filter löschen <X size={14} />
-            </button>
-          </div>
-        )}
-
-        {filteredProducts.length === 0 ? (
-          <div className="empty-shop-state">
-            <p>Keine Produkte für diesen Filter gefunden.</p>
-            <button
-              className="hero-cta-btn"
-              onClick={() => {
-                setActiveCategory('all');
-                setSearchQuery('');
-              }}
-            >
-              ALLE PRODUKTE ANZEIGEN
-            </button>
-          </div>
+            </div>
+            {filteredProducts.length === 0 ? (
+              <div className="empty-shop-state">
+                <p>Keine Produkte für „{searchQuery}“ gefunden.</p>
+                <button className="hero-cta-btn" onClick={() => setSearchQuery('')}>
+                  ALLE KATEGORIEN ANZEIGEN
+                </button>
+              </div>
+            ) : (
+              <div className="products-grid">
+                {filteredProducts.map((product) => renderProductCard(product, 'search-'))}
+              </div>
+            )}
+          </>
         ) : (
-          <div className="products-grid">
-            {filteredProducts.map((product) => {
-              const isWished = wishlist.some((w) => w.id === product.id);
+          <div className="category-sections-stack">
+            {MAYARI_CATEGORIES.map((cat) => {
+              const sectionProducts = MAYARI_PRODUCTS.filter(
+                (p) => p.categories.includes(cat.id) && p.id !== 'mayari-collector-mystery-box'
+              );
+              const isSetsBundles = cat.id === 'sets-bundles';
+
               return (
-                <article key={product.id} className="product-card">
-                  <div
-                    className="product-thumb-wrap"
-                    onClick={() => setQuickViewProduct(product)}
-                  >
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="product-thumb-img"
-                      loading="lazy"
-                    />
-                    {product.badge && (
-                      <span className={`product-badge ${product.badgeType || ''}`}>
-                        {product.badge}
-                      </span>
-                    )}
-                    <button
-                      className={`card-wish-btn ${isWished ? 'wished' : ''}`}
-                      onClick={(e) => toggleWishlist(product, e)}
-                      aria-label="Zur Wunschliste hinzufügen"
-                    >
-                      <Heart
-                        size={17}
-                        fill={isWished ? '#ff2e93' : 'none'}
-                        stroke={isWished ? '#ff2e93' : '#ffffff'}
-                      />
-                    </button>
-                    <div className="product-quickview-bar">DETAILS ANSEHEN</div>
+                <section
+                  key={cat.id}
+                  id={`section-${cat.id}`}
+                  className="category-showcase-block"
+                >
+                  <div className="category-section-heading-row">
+                    <h2 className={`category-section-title ${cat.highlight ? 'is-deal' : ''}`}>
+                      {cat.label}
+                    </h2>
+                    <span className="category-section-line" />
                   </div>
 
-                  <div className="product-card-body">
-                    <div className="product-meta-row">
-                      <span className="product-cat-label">{product.categoryLabel}</span>
-                      <div className="product-price-group">
-                        {product.oldPrice && (
-                          <span className="product-old-price">{product.oldPrice}</span>
-                        )}
-                        <span className="product-price">{product.price}</span>
+                  {isSetsBundles && (
+                    <div className="spotlight-card sets-spotlight-card">
+                      <div className="spotlight-content">
+                        <span className="spotlight-tag">
+                          <Sparkles size={13} /> EXKLUSIVER STORE DROP
+                        </span>
+                        <h3 className="spotlight-title">MAYARI COLLECTOR MYSTERY BOX</h3>
+                        <p className="spotlight-desc">
+                          Unsere limitierte Holografie-Box vollgepackt mit den beliebtesten Jumbo-Squishies, Taba-Jelly-Pfoten und viralen Fidget-Gadgets. Garantiert über 69,00 € Warenwert!
+                        </p>
+                        <div className="spotlight-price-row">
+                          <span className="spotlight-price">{mysteryBoxProduct.price}</span>
+                          <span className="spotlight-old">{mysteryBoxProduct.oldPrice}</span>
+                          <span className="spotlight-save">DU SPARST 50%</span>
+                        </div>
+                        <div className="spotlight-actions">
+                          <button
+                            className="neon-primary-btn"
+                            onClick={() => addToCart(mysteryBoxProduct)}
+                          >
+                            BOX IN DEN WARENKORB <Plus size={16} />
+                          </button>
+                          <button
+                            className="neon-outline-btn"
+                            onClick={() => setQuickViewProduct(mysteryBoxProduct)}
+                          >
+                            INHALT ANSEHEN
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="spotlight-media">
+                        <img
+                          src="/images/products/mystery-box.jpg"
+                          alt="MAYARI Collector Mystery Box"
+                          className="spotlight-img"
+                        />
                       </div>
                     </div>
+                  )}
 
-                    <h3
-                      className="product-title"
-                      onClick={() => setQuickViewProduct(product)}
-                    >
-                      {product.name}
-                    </h3>
-                    <p className="product-subtitle">{product.subtitle}</p>
-
-                    <button
-                      className="add-to-cart-btn"
-                      onClick={() => addToCart(product)}
-                    >
-                      <ShoppingBag size={15} />
-                      <span>IN DEN WARENKORB</span>
-                    </button>
+                  <div className="products-grid">
+                    {sectionProducts.map((product) =>
+                      renderProductCard(product, `${cat.id}-`)
+                    )}
                   </div>
-                </article>
+                </section>
               );
             })}
           </div>
         )}
       </main>
-
-      {/* Spotlight Neon Feature: Mystery Collector Box */}
-      <section className="mystery-spotlight">
-        <div className="spotlight-card">
-          <div className="spotlight-content">
-            <span className="spotlight-tag">
-              <Sparkles size={13} /> EXKLUSIVER STORE DROP
-            </span>
-            <h2 className="spotlight-title">MAYARI COLLECTOR MYSTERY BOX</h2>
-            <p className="spotlight-desc">
-              Unsere limitierte Holografie-Box vollgepackt mit den beliebtesten Jumbo-Squishies, Taba-Jelly-Pfoten und viralen Fidget-Gadgets. Garantiert über 69,00 € Warenwert!
-            </p>
-            <div className="spotlight-price-row">
-              <span className="spotlight-price">{mysteryBoxProduct.price}</span>
-              <span className="spotlight-old">{mysteryBoxProduct.oldPrice}</span>
-              <span className="spotlight-save">DU SPARST 50%</span>
-            </div>
-            <div className="spotlight-actions">
-              <button
-                className="neon-primary-btn"
-                onClick={() => addToCart(mysteryBoxProduct)}
-              >
-                BOX IN DEN WARENKORB <Plus size={16} />
-              </button>
-              <button
-                className="neon-outline-btn"
-                onClick={() => setQuickViewProduct(mysteryBoxProduct)}
-              >
-                INHALT ANSEHEN
-              </button>
-            </div>
-          </div>
-
-          <div className="spotlight-media">
-            <img
-              src="/images/products/mystery-box.jpg"
-              alt="MAYARI Collector Mystery Box"
-              className="spotlight-img"
-            />
-          </div>
-        </div>
-      </section>
 
       {/* Trust / Store USPs */}
       <section className="usp-strip">
@@ -908,7 +908,7 @@ export default function App() {
             </button>
 
             <div className="qv-grid">
-              <div className="qv-img-box">
+              <div className={`qv-img-box ${quickViewProduct.whiteBg ? 'is-light-bg' : ''}`}>
                 <img src={quickViewProduct.image} alt={quickViewProduct.name} />
                 {quickViewProduct.badge && (
                   <span className={`product-badge ${quickViewProduct.badgeType || ''}`}>

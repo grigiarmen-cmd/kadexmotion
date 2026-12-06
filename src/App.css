@@ -44,7 +44,7 @@
   align-items: center;
   gap: 2px;
 }
-.mobile-only-btn,
+.icon-btn.mobile-only-btn,
 .brand-logo-link.mobile-center-logo {
   display: none;
 }
@@ -378,7 +378,41 @@
   max-width: 1440px;
   width: 100%;
   margin: 0 auto;
-  padding: 88px 36px 64px;
+  padding: 56px 36px 64px;
+}
+.category-sections-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+}
+.category-showcase-block {
+  scroll-margin-top: 96px;
+}
+.category-section-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+.category-section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(22px, 2.8vw, 34px);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.category-section-title.is-deal {
+  color: #ffd43b;
+}
+.category-section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(0, 194, 255, 0.4) 0%, rgba(255, 255, 255, 0.05) 100%);
+}
+.sets-spotlight-card {
+  margin-bottom: 28px;
 }
 .shop-header-row {
   display: flex;
@@ -483,12 +517,19 @@
   cursor: pointer;
   background: #0a0912;
 }
+.product-thumb-wrap.is-light-bg {
+  background: #ffffff;
+  padding: 10px;
+}
 .product-thumb-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
   transition: transform 0.45s ease;
+}
+.product-thumb-wrap.is-light-bg .product-thumb-img {
+  object-fit: contain;
 }
 .product-card:hover .product-thumb-img {
   transform: scale(1.06);
@@ -702,6 +743,7 @@
 }
 .spotlight-price-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   margin-bottom: 28px;
@@ -710,11 +752,13 @@
   font-family: var(--font-heading);
   font-size: 30px;
   font-weight: 900;
+  white-space: nowrap;
 }
 .spotlight-old {
   font-size: 16px;
   color: var(--text-muted);
   text-decoration: line-through;
+  white-space: nowrap;
 }
 .spotlight-save {
   padding: 4px 10px;
@@ -725,6 +769,7 @@
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
+  white-space: nowrap;
 }
 .spotlight-actions {
   display: flex;
@@ -1343,10 +1388,17 @@
   background: #07060b;
   aspect-ratio: 1 / 1;
 }
+.qv-img-box.is-light-bg {
+  background: #ffffff;
+  padding: 16px;
+}
 .qv-img-box img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.qv-img-box.is-light-bg img {
+  object-fit: contain;
 }
 .qv-info {
   padding: 36px 32px;
@@ -1450,7 +1502,7 @@
   .desktop-only-item {
     display: none;
   }
-  .mobile-only-btn {
+  .icon-btn.mobile-only-btn {
     display: inline-flex;
   }
   .brand-logo-link.mobile-center-logo {
