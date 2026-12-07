@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ShoppingBag,
   Menu,
@@ -14,13 +14,152 @@ import {
   Truck,
   ShieldCheck,
   Zap,
-  ArrowRight
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { MAYARI_CATEGORIES, MAYARI_PRODUCTS } from './data';
 import './App.css';
 
 function formatEur(amount) {
   return amount.toFixed(2).replace('.', ',') + ' €';
+}
+
+function ProductSwipeSlider({ products, renderCard }) {
+  const trackRef = useRef(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const scrollToIndex = (index) => {
+    if (!trackRef.current || products.length === 0) return;
+    const clamped = (index + products.length) % products.length;
+    const slideWidth = trackRef.current.clientWidth;
+    trackRef.current.scrollTo({
+      left: clamped * slideWidth,
+      behavior: 'smooth'
+    });
+    setActiveIndex(clamped);
+  };
+
+  const dragRef = useRef({ active: false, startX: 0, startScroll: 0, moved: false });
+  const [dragging, setDragging] = useState(false);
+
+  const onMouseDown = (e) => {
+    if (e.button !== 0 || !trackRef.current) return;
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScroll: trackRef.current.scrollLeft,
+      moved: false
+    };
+    setDragging(true);
+  };
+
+  const onMouseMove = (e) => {
+    const d = dragRef.current;
+    if (!d.active || !trackRef.current) return;
+    const dx = e.clientX - d.startX;
+    if (Math.abs(dx) > 5) d.moved = true;
+    trackRef.current.scrollLeft = d.startScroll - dx;
+  };
+
+  const endDrag = (e) => {
+    const d = dragRef.current;
+    if (!d.active || !trackRef.current) return;
+    d.active = false;
+    setDragging(false);
+    const width = trackRef.current.clientWidth;
+    const dx = (e?.clientX ?? d.startX) - d.startX;
+    const startIdx = Math.round(d.startScroll / width);
+    let target = startIdx;
+    if (dx < -50) target = startIdx + 1;
+    else if (dx > 50) target = startIdx - 1;
+    target = Math.max(0, Math.min(products.length - 1, target));
+    trackRef.current.scrollTo({ left: target * width, behavior: 'smooth' });
+    setActiveIndex(target);
+  };
+
+  const onClickCapture = (e) => {
+    if (dragRef.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragRef.current.moved = false;
+    }
+  };
+
+  const handleScroll = () => {
+    if (!trackRef.current || products.length === 0) return;
+    const { scrollLeft, clientWidth } = trackRef.current;
+    if (clientWidth <= 0) return;
+    const idx = Math.round(scrollLeft / clientWidth);
+    if (idx >= 0 && idx < products.length && idx !== activeIndex) {
+      setActiveIndex(idx);
+    }
+  };
+
+  return (
+    <div className="product-slider-shell">
+      <div className="product-slider-stage">
+        {products.length > 1 && (
+          <button
+            type="button"
+            className="slider-arrow-btn prev"
+            onClick={() => scrollToIndex(activeIndex - 1)}
+            aria-label="Vorheriges Produkt"
+          >
+            <ChevronLeft size={22} />
+          </button>
+        )}
+
+        <div
+          className={`product-slider-track ${dragging ? 'is-dragging' : ''}`}
+          ref={trackRef}
+          onScroll={handleScroll}
+          onMouseDown={onMouseDown}
+          onMouseMove={onMouseMove}
+          onMouseUp={endDrag}
+          onMouseLeave={endDrag}
+          onClickCapture={onClickCapture}
+          onDragStart={(e) => e.preventDefault()}
+        >
+          {products.map((product) => (
+            <div key={product.id} className="product-slider-slide">
+              {renderCard(product, 'slide-')}
+            </div>
+          ))}
+        </div>
+
+        {products.length > 1 && (
+          <button
+            type="button"
+            className="slider-arrow-btn next"
+            onClick={() => scrollToIndex(activeIndex + 1)}
+            aria-label="Nächstes Produkt"
+          >
+            <ChevronRight size={22} />
+          </button>
+        )}
+      </div>
+
+      {products.length > 1 && (
+        <div className="slider-controls-footer">
+          <div className="slider-dots" role="tablist" aria-label="Produkt-Folien">
+            {products.map((p, idx) => (
+              <button
+                key={p.id}
+                type="button"
+                className={`slider-dot ${idx === activeIndex ? 'is-active' : ''}`}
+                onClick={() => scrollToIndex(idx)}
+                aria-label={`Produkt ${idx + 1}: ${p.name}`}
+              />
+            ))}
+          </div>
+          <span className="slider-counter">
+            {activeIndex + 1} / {products.length} • WISCHEN ZUM BLÄTTERN
+          </span>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function App() {
@@ -417,18 +556,18 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="products-grid">
-                {filteredProducts.map((product) => renderProductCard(product, 'search-'))}
-              </div>
+              <ProductSwipeSlider
+                products={filteredProducts}
+                renderCard={renderProductCard}
+              />
             )}
           </>
         ) : (
           <div className="category-sections-stack">
             {MAYARI_CATEGORIES.map((cat) => {
-              const sectionProducts = MAYARI_PRODUCTS.filter(
-                (p) => p.categories.includes(cat.id) && p.id !== 'mayari-collector-mystery-box'
+              const sectionProducts = MAYARI_PRODUCTS.filter((p) =>
+                p.categories.includes(cat.id)
               );
-              const isSetsBundles = cat.id === 'sets-bundles';
 
               return (
                 <section
@@ -443,52 +582,16 @@ export default function App() {
                     <span className="category-section-line" />
                   </div>
 
-                  {isSetsBundles && (
-                    <div className="spotlight-card sets-spotlight-card">
-                      <div className="spotlight-content">
-                        <span className="spotlight-tag">
-                          <Sparkles size={13} /> EXKLUSIVER STORE DROP
-                        </span>
-                        <h3 className="spotlight-title">MAYARI COLLECTOR MYSTERY BOX</h3>
-                        <p className="spotlight-desc">
-                          Unsere limitierte Holografie-Box vollgepackt mit den beliebtesten Jumbo-Squishies, Taba-Jelly-Pfoten und viralen Fidget-Gadgets. Garantiert über 69,00 € Warenwert!
-                        </p>
-                        <div className="spotlight-price-row">
-                          <span className="spotlight-price">{mysteryBoxProduct.price}</span>
-                          <span className="spotlight-old">{mysteryBoxProduct.oldPrice}</span>
-                          <span className="spotlight-save">DU SPARST 50%</span>
-                        </div>
-                        <div className="spotlight-actions">
-                          <button
-                            className="neon-primary-btn"
-                            onClick={() => addToCart(mysteryBoxProduct)}
-                          >
-                            BOX IN DEN WARENKORB <Plus size={16} />
-                          </button>
-                          <button
-                            className="neon-outline-btn"
-                            onClick={() => setQuickViewProduct(mysteryBoxProduct)}
-                          >
-                            INHALT ANSEHEN
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="spotlight-media">
-                        <img
-                          src="/images/products/mystery-box.jpg"
-                          alt="MAYARI Collector Mystery Box"
-                          className="spotlight-img"
-                        />
-                      </div>
+                  {sectionProducts.length > 0 ? (
+                    <ProductSwipeSlider
+                      products={sectionProducts}
+                      renderCard={renderProductCard}
+                    />
+                  ) : (
+                    <div className="category-coming-soon">
+                      <span>Neue {cat.label}-Drops folgen in Kürze</span>
                     </div>
                   )}
-
-                  <div className="products-grid">
-                    {sectionProducts.map((product) =>
-                      renderProductCard(product, `${cat.id}-`)
-                    )}
-                  </div>
                 </section>
               );
             })}
