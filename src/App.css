@@ -162,11 +162,15 @@
   padding-top: 104px;
   padding-bottom: 54px;
 }
-.hero-bg-layer {
+.hero-ambient-layer {
   position: absolute;
-  inset: -16px;
+  inset: -40px;
   z-index: 1;
-  transition: transform 0.14s ease-out;
+  background:
+    radial-gradient(circle at 20% 45%, rgba(0, 140, 255, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 80% 55%, rgba(0, 194, 255, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 50% 85%, rgba(255, 212, 59, 0.08) 0%, transparent 42%);
+  transition: transform 0.18s ease-out;
   pointer-events: none;
 }
 .hero-bg-img {

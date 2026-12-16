@@ -275,11 +275,6 @@ export default function App() {
             className="product-thumb-img"
             loading="lazy"
           />
-          {product.badge && (
-            <span className={`product-badge ${product.badgeType || ''}`}>
-              {product.badge}
-            </span>
-          )}
           <button
             className={`card-wish-btn ${isWished ? 'wished' : ''}`}
             onClick={(e) => toggleWishlist(product, e)}
@@ -459,24 +454,14 @@ export default function App() {
         </div>
       </header>
 
-      {/* Hero Section (Exact RYSES-style Neon Pink/Blue Layout) */}
+      {/* Hero Section (Clean Dark Navy / Electric Blue Studio Backdrop) */}
       <section className="mayari-hero" id="top" onMouseMove={handleHeroMouseMove}>
-        {/* Background Neon Studio Image with Subtle Mouse Parallax */}
         <div
-          className="hero-bg-layer"
+          className="hero-ambient-layer"
           style={{
-            transform: `translate3d(${mouseOffset.x * -10}px, ${mouseOffset.y * -6}px, 0) scale(1.03)`
+            transform: `translate3d(${mouseOffset.x * -14}px, ${mouseOffset.y * -10}px, 0)`
           }}
-        >
-          <picture>
-            <source media="(max-width: 768px)" srcSet="/images/mayari-hero-mobile.jpg" />
-            <img
-              src="/images/mayari-hero-bg.jpg"
-              alt="MAYARI Trendstore Neon Squishies & Toys"
-              className="hero-bg-img"
-            />
-          </picture>
-        </div>
+        />
 
         {/* Contrast Vignettes (top for navbar/pills, bottom-center for hero copy) */}
         <div className="hero-vignette-top" />
@@ -1013,11 +998,6 @@ export default function App() {
             <div className="qv-grid">
               <div className={`qv-img-box ${quickViewProduct.whiteBg ? 'is-light-bg' : ''}`}>
                 <img src={quickViewProduct.image} alt={quickViewProduct.name} />
-                {quickViewProduct.badge && (
-                  <span className={`product-badge ${quickViewProduct.badgeType || ''}`}>
-                    {quickViewProduct.badge}
-                  </span>
-                )}
               </div>
 
               <div className="qv-info">
