@@ -145,8 +145,16 @@
 }
 
 /* ===================================================
-   HERO SECTION (RYSES Neon Pink/Blue Layout 1:1)
+   COMPACT TOP CATEGORY PILLS STRIP (No empty hero)
    =================================================== */
+.mayari-top-strip {
+  width: 100%;
+  padding-top: 96px;
+  padding-bottom: 12px;
+  display: flex;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 0%, rgba(0, 140, 255, 0.16) 0%, #07060b 75%);
+}
 .mayari-hero {
   position: relative;
   width: 100%;
@@ -382,12 +390,20 @@
   max-width: 1440px;
   width: 100%;
   margin: 0 auto;
-  padding: 56px 36px 64px;
+  padding: 20px 36px 56px;
 }
 .category-sections-stack {
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  gap: 36px;
+}
+.section-ticker {
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
 }
 .category-showcase-block {
   scroll-margin-top: 96px;

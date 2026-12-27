@@ -454,20 +454,8 @@ export default function App() {
         </div>
       </header>
 
-      {/* Hero Section (Clean Dark Navy / Electric Blue Studio Backdrop) */}
-      <section className="mayari-hero" id="top" onMouseMove={handleHeroMouseMove}>
-        <div
-          className="hero-ambient-layer"
-          style={{
-            transform: `translate3d(${mouseOffset.x * -14}px, ${mouseOffset.y * -10}px, 0)`
-          }}
-        />
-
-        {/* Contrast Vignettes (top for navbar/pills, bottom-center for hero copy) */}
-        <div className="hero-vignette-top" />
-        <div className="hero-vignette-bottom" />
-
-        {/* Floating Frosted Category Pills Bar */}
+      {/* Compact Top Category Pills Strip (Hero & 'Jetzt Entdecken' removed so Squishies start right at the top) */}
+      <section className="mayari-top-strip" id="top">
         <nav className="category-pills-bar" aria-label="Produktkategorien">
           {MAYARI_CATEGORIES.map((cat) => (
             <button
@@ -481,47 +469,9 @@ export default function App() {
             </button>
           ))}
         </nav>
-
-        {/* Rectangular CTA Overlay */}
-        <div className="hero-center-overlay">
-          <a
-            href="#shop"
-            className="hero-cta-btn"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSelectCategory('all');
-            }}
-          >
-            JETZT ENTDECKEN
-          </a>
-        </div>
       </section>
 
-      {/* Scrolling Categories Ticker */}
-      <div className="neon-ticker" aria-label="Kategorien Schnellauswahl">
-        <div className="ticker-track">
-          {[0, 1, 2].map((loopIdx) => (
-            <React.Fragment key={loopIdx}>
-              {MAYARI_CATEGORIES.map((cat, idx) => (
-                <React.Fragment key={`${loopIdx}-${cat.id}`}>
-                  <button
-                    type="button"
-                    className={`ticker-cat-btn ${cat.highlight ? 'is-hot' : ''} ${
-                      activeCategory === cat.id ? 'is-active' : ''
-                    }`}
-                    onClick={() => handleSelectCategory(cat.id)}
-                  >
-                    {cat.label}
-                  </button>
-                  <span className={idx % 2 === 0 ? 'dot-blue' : 'dot-pink'}>•</span>
-                </React.Fragment>
-              ))}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
-
-      {/* Main Storefront Organized by Category Sections */}
+      {/* Main Storefront Organized by Category Sections (with scrolling ticker bar under each section) */}
       <main className="shop-section" id="shop">
         {searchQuery.trim() ? (
           <>
@@ -555,29 +505,54 @@ export default function App() {
               );
 
               return (
-                <section
-                  key={cat.id}
-                  id={`section-${cat.id}`}
-                  className="category-showcase-block"
-                >
-                  <div className="category-section-heading-row">
-                    <h2 className={`category-section-title ${cat.highlight ? 'is-deal' : ''}`}>
-                      {cat.label}
-                    </h2>
-                    <span className="category-section-line" />
-                  </div>
-
-                  {sectionProducts.length > 0 ? (
-                    <ProductSwipeSlider
-                      products={sectionProducts}
-                      renderCard={renderProductCard}
-                    />
-                  ) : (
-                    <div className="category-coming-soon">
-                      <span>Neue {cat.label}-Drops folgen in Kürze</span>
+                <React.Fragment key={cat.id}>
+                  <section
+                    id={`section-${cat.id}`}
+                    className="category-showcase-block"
+                  >
+                    <div className="category-section-heading-row">
+                      <h2 className={`category-section-title ${cat.highlight ? 'is-deal' : ''}`}>
+                        {cat.label}
+                      </h2>
+                      <span className="category-section-line" />
                     </div>
-                  )}
-                </section>
+
+                    {sectionProducts.length > 0 ? (
+                      <ProductSwipeSlider
+                        products={sectionProducts}
+                        renderCard={renderProductCard}
+                      />
+                    ) : (
+                      <div className="category-coming-soon">
+                        <span>Neue {cat.label}-Drops folgen in Kürze</span>
+                      </div>
+                    )}
+                  </section>
+
+                  {/* Scrolling Category Ticker Bar under each section */}
+                  <div className="neon-ticker section-ticker" aria-label="Kategorien Schnellauswahl">
+                    <div className="ticker-track">
+                      {[0, 1, 2].map((loopIdx) => (
+                        <React.Fragment key={loopIdx}>
+                          {MAYARI_CATEGORIES.map((tickerCat, idx) => (
+                            <React.Fragment key={`${cat.id}-${loopIdx}-${tickerCat.id}`}>
+                              <button
+                                type="button"
+                                className={`ticker-cat-btn ${tickerCat.highlight ? 'is-hot' : ''} ${
+                                  activeCategory === tickerCat.id ? 'is-active' : ''
+                                }`}
+                                onClick={() => handleSelectCategory(tickerCat.id)}
+                              >
+                                {tickerCat.label}
+                              </button>
+                              <span className={idx % 2 === 0 ? 'dot-blue' : 'dot-pink'}>•</span>
+                            </React.Fragment>
+                          ))}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+                </React.Fragment>
               );
             })}
           </div>
